@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0B0C0F">
 <meta name="apple-mobile-web-app-title" content="my life">
 <link rel="apple-touch-icon" href="icon.png">
@@ -27,7 +27,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
              radial-gradient(70% 40% at 100% 4%,rgba(34,81,255,.24),transparent 70%),var(--bg)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
-.app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 30px) 20px calc(env(safe-area-inset-bottom) + 130px)}
+.app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 26px) 20px calc(env(safe-area-inset-bottom) + 130px)}
 .grow{flex:1;min-width:0}
 .row{display:flex;align-items:center;gap:12px}
 .muted{color:var(--muted)}.small{font-size:13px}
@@ -209,10 +209,6 @@ html,body{height:100%;overflow:hidden}
   background:linear-gradient(to bottom,rgba(10,11,14,0) 0%,rgba(10,11,14,.72) 45%,rgba(10,11,14,.96) 80%,#0A0B0E 100%)}
 /* daha büyük, daha aşağıda menü */
 .tabs{bottom:max(calc(env(safe-area-inset-bottom) - 8px),12px)}
-/* iOS sayfayı kısa çizdiğinde alttaki güvenli alan zaten sayfanın dışında kalıyor */
-.shortvp .tabs{bottom:12px}
-.shortvp .sheet{padding-bottom:24px}
-.shortvp .app{padding-bottom:110px}
 .tabs .in{padding:7px;height:72px;width:calc(5*58px + 4*9px + 14px)}
 .tabs .slot,.tabs .ind,.tabs .tab{top:7px;width:58px;height:58px}
 .tabs .ind{left:7px}
@@ -228,13 +224,6 @@ html,body{height:100%;overflow:hidden}
 .btn.pressing,.circle.pressing,.pills button.pressing,.chips button.pressing,.avatar.pressing,.x.pressing,.datenav button.pressing{transform:scale(.88);filter:brightness(1.35)}
 .ck.pressing,.box.pressing{transform:scale(.78);border-color:var(--lime)}
 
-/* iOS'un çizmediği alt şerit (clipvp): menüyü, gölgeyi ve pencereleri onun üstünde tut */
-:root{--cut:0px}
-.clipvp{--cut:env(safe-area-inset-top,59px)}
-.clipvp .tabs{bottom:calc(var(--cut) + 12px)}
-.clipvp .shade{height:calc(170px + var(--cut));background:linear-gradient(to top,#0A0B0E 0,#0A0B0E var(--cut),rgba(10,11,14,.96) calc(var(--cut) + 34px),rgba(10,11,14,.72) calc(var(--cut) + 92px),rgba(10,11,14,0) 100%)}
-.clipvp .app{padding-bottom:calc(var(--cut) + 120px)}
-.clipvp .sheet{padding-bottom:calc(var(--cut) + 24px)}
 /* pencere: sürükleyerek kapatma + kapat düğmesi */
 .sheet{touch-action:pan-y;overscroll-behavior:contain}
 .sheet.drag{transition:none}
@@ -454,21 +443,6 @@ function render(){
 }
 
 
-// ---------- iOS görünüm yüksekliği düzeltmesi ----------
-function fixViewport(){
-  var sa=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches), gap=0;
-  if(sa){ var sh=Math.max(screen.height,screen.width), sw=Math.min(screen.height,screen.width), portrait=window.innerHeight>window.innerWidth;
-    gap=Math.round((portrait?sh:sw)-window.innerHeight); if(gap<0||gap>120) gap=0; }
-  var de=document.documentElement;
-  // gap>20: iOS sayfayı kısa çiziyor (alt şerit zaten sayfanın dışında).
-  // gap≈0 ama ana ekran uygulaması: iOS sayfayı tam bildirip alt şeridi yine de çizmeyebiliyor -> o şeridi boş bırak.
-  de.classList.toggle('shortvp',sa&&gap>20);
-  de.classList.toggle('clipvp',!!sa&&gap<=20&&/iP(hone|od)/.test(navigator.userAgent));
-}
-fixViewport();
-['resize','orientationchange','pageshow','focus'].forEach(function(ev){window.addEventListener(ev,function(){fixViewport();setTimeout(fixViewport,350)})});
-document.addEventListener('visibilitychange',function(){if(!document.hidden){fixViewport();setTimeout(fixViewport,350);setTimeout(fixViewport,1200)}});
-setTimeout(fixViewport,500); setTimeout(fixViewport,1500);
 // ---------- basma hissi ----------
 document.addEventListener('touchstart',function(){},{passive:true});
 var PRESS='.tile,.hero,.card.row,.notif,.btn,.circle,.pills button,.chips button,.avatar,.ck,.box,.x,.datenav button';
