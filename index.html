@@ -227,6 +227,20 @@ html,body{height:100%;overflow:hidden}
 .tile.next.pressing,.hero.pressing{transform:scale(.965);filter:brightness(1.2);box-shadow:0 0 36px rgba(34,81,255,.6)}
 .btn.pressing,.circle.pressing,.pills button.pressing,.chips button.pressing,.avatar.pressing,.x.pressing,.datenav button.pressing{transform:scale(.88);filter:brightness(1.35)}
 .ck.pressing,.box.pressing{transform:scale(.78);border-color:var(--lime)}
+
+/* iOS'un çizmediği alt şerit (clipvp): menüyü, gölgeyi ve pencereleri onun üstünde tut */
+:root{--cut:0px}
+.clipvp{--cut:env(safe-area-inset-top,59px)}
+.clipvp .tabs{bottom:calc(var(--cut) + 12px)}
+.clipvp .shade{height:calc(170px + var(--cut));background:linear-gradient(to top,#0A0B0E 0,#0A0B0E var(--cut),rgba(10,11,14,.96) calc(var(--cut) + 34px),rgba(10,11,14,.72) calc(var(--cut) + 92px),rgba(10,11,14,0) 100%)}
+.clipvp .app{padding-bottom:calc(var(--cut) + 120px)}
+.clipvp .sheet{padding-bottom:calc(var(--cut) + 24px)}
+/* pencere: sürükleyerek kapatma + kapat düğmesi */
+.sheet{touch-action:pan-y;overscroll-behavior:contain}
+.sheet.drag{transition:none}
+.grab{width:44px;height:5px;margin:2px auto 14px;cursor:grab}
+.sheet .shx{position:absolute;top:14px;right:16px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.09);color:var(--muted);font-size:19px;line-height:34px;text-align:center}
+.sheet h3{padding-right:44px}
 </style>
 </head>
 <body>
@@ -445,9 +459,16 @@ function fixViewport(){
   var sa=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches), gap=0;
   if(sa){ var sh=Math.max(screen.height,screen.width), sw=Math.min(screen.height,screen.width), portrait=window.innerHeight>window.innerWidth;
     gap=Math.round((portrait?sh:sw)-window.innerHeight); if(gap<0||gap>120) gap=0; }
-  document.documentElement.classList.toggle('shortvp',gap>20);
+  var de=document.documentElement;
+  // gap>20: iOS sayfayı kısa çiziyor (alt şerit zaten sayfanın dışında).
+  // gap≈0 ama ana ekran uygulaması: iOS sayfayı tam bildirip alt şeridi yine de çizmeyebiliyor -> o şeridi boş bırak.
+  de.classList.toggle('shortvp',sa&&gap>20);
+  de.classList.toggle('clipvp',!!sa&&gap<=20&&/iP(hone|od)/.test(navigator.userAgent));
 }
-fixViewport(); window.addEventListener('resize',fixViewport); window.addEventListener('orientationchange',function(){setTimeout(fixViewport,300)});
+fixViewport();
+['resize','orientationchange','pageshow','focus'].forEach(function(ev){window.addEventListener(ev,function(){fixViewport();setTimeout(fixViewport,350)})});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){fixViewport();setTimeout(fixViewport,350);setTimeout(fixViewport,1200)}});
+setTimeout(fixViewport,500); setTimeout(fixViewport,1500);
 // ---------- basma hissi ----------
 document.addEventListener('touchstart',function(){},{passive:true});
 var PRESS='.tile,.hero,.card.row,.notif,.btn,.circle,.pills button,.chips button,.avatar,.ck,.box,.x,.datenav button';
@@ -828,8 +849,29 @@ function viewNotifs(){
 }
 
 // ================= Sayfa altları (formlar) =================
-function openSheet(html){ haptic();var s=document.getElementById('sheet');s.innerHTML='<div class="grab"></div>'+html;s.scrollTop=0;s.classList.add('on');document.getElementById('scrim').classList.add('on')}
-function closeSheet(){document.getElementById('sheet').classList.remove('on');document.getElementById('scrim').classList.remove('on')}
+function openSheet(html){ haptic();var s=document.getElementById('sheet');s.style.transform='';s.classList.remove('drag');s.innerHTML='<div class="grab"></div><button class="shx" onclick="closeSheet()" aria-label="Kapat">×</button>'+html;s.scrollTop=0;s.classList.add('on');document.getElementById('scrim').classList.add('on');document.getElementById('scrim').style.opacity=''}
+function closeSheet(){var s=document.getElementById('sheet');s.classList.remove('drag');s.style.transform='';s.classList.remove('on');var sc=document.getElementById('scrim');sc.classList.remove('on');sc.style.opacity='';if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
+// Pencereyi aşağı sürükleyerek kapat
+(function(){
+  var sh=document.getElementById('sheet'), sc=document.getElementById('scrim'), y0=0, x0=0, dy=0, t0=0, active=false, decided=false;
+  sh.addEventListener('touchstart',function(e){
+    if(!sh.classList.contains('on')) return;
+    var t=e.touches[0]; y0=t.clientY; x0=t.clientX; dy=0; t0=Date.now(); decided=false;
+    // en üstteyken ya da tutamağa dokunulduysa sürükleme mümkün
+    active = sh.scrollTop<=0 || (e.target.classList&&e.target.classList.contains('grab'));
+  },{passive:true});
+  sh.addEventListener('touchmove',function(e){
+    if(!active) return; var t=e.touches[0], my=t.clientY-y0, mx=t.clientX-x0;
+    if(!decided){ if(Math.abs(my)<6&&Math.abs(mx)<6) return; decided=true; if(my<=0||Math.abs(mx)>Math.abs(my)){active=false;return} sh.classList.add('drag'); }
+    var tag=(e.target.tagName||'').toLowerCase(); if(tag==='input'||tag==='textarea'||tag==='select') document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+    e.preventDefault(); dy=Math.max(0,my); sh.style.transform='translateY('+dy+'px)'; sc.style.opacity=String(Math.max(0,1-dy/(sh.offsetHeight||400)));
+  },{passive:false});
+  sh.addEventListener('touchend',function(){
+    if(!active||!decided){active=false;return} active=false; sh.classList.remove('drag');
+    var v=dy/Math.max(1,Date.now()-t0);
+    if(dy>110||(v>0.6&&dy>50)){ haptic(); closeSheet(); } else { sh.style.transform=''; sc.style.opacity=''; }
+  });
+})();
 function val(id){var e=document.getElementById(id);return e?e.value:''}
 function timeToMin(s){var p=(s||'0:0').split(':').map(Number);return p[0]*60+(p[1]||0)}
 function minToTime(m){return pad(Math.floor(m/60)%24)+':'+pad(m%60)}
