@@ -12,120 +12,148 @@
 <title>my life</title>
 <style>
 :root{
-  --bg:#0B0C0F; --card:#15171C; --card2:#1D2027; --line:#262A32;
-  --text:#F2F3F5; --muted:#8A8F99; --faint:#5A5F69;
-  --lime:#CCF33A; --cobalt:#2251FF; --red:#FF5A5A;
-  --r:20px;
+  --bg:#0A0B0E; --glass:rgba(255,255,255,.06); --glass2:rgba(255,255,255,.10); --stroke:rgba(255,255,255,.07);
+  --text:#F4F5F7; --muted:rgba(244,245,247,.55); --faint:rgba(244,245,247,.32);
+  --lime:#CCF33A; --cobalt:#2251FF; --red:#FF6464; --line:rgba(255,255,255,.08);
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+html{background:var(--bg)}
+html,body{margin:0;min-height:100%;color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
   font-size:15px;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(90% 45% at 8% -6%,rgba(204,243,58,.30),transparent 70%),
+             radial-gradient(70% 40% at 100% 4%,rgba(34,81,255,.24),transparent 70%),var(--bg)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
-.app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 160px)}
-.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.top h1{font-size:26px;font-weight:700;margin:0;letter-spacing:-.4px}
-.top .sub{color:var(--muted);font-size:14px;margin-top:2px}
-.top .grow{flex:1;min-width:0}
-.iconbtn{width:40px;height:40px;border-radius:14px;background:var(--card);display:grid;place-items:center;flex:none}
-.iconbtn svg{width:20px;height:20px;stroke:var(--text);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sync{width:8px;height:8px;border-radius:50%;background:var(--lime);flex:none;transition:background .2s}
-.sync.busy{background:#FFC83D}.sync.err{background:var(--red)}
-.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.stat{background:var(--card);border-radius:18px;padding:12px 12px 13px}
-.stat .k{color:var(--muted);font-size:12px}
-.stat .v{font-size:19px;font-weight:700;margin-top:6px;letter-spacing:-.3px;white-space:nowrap}
-.stat .s{color:var(--faint);font-size:11.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stat.lime{background:var(--lime);color:#111}.stat.lime .k,.stat.lime .s{color:#3d4a10}
-.sec{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
-.sec h2{font-size:17px;margin:0;font-weight:650}
-.sec .link{color:var(--lime);font-size:14px;font-weight:600}
-.act{display:flex;align-items:stretch;gap:12px;background:var(--card);border-radius:18px;padding:13px 13px 13px 0;margin-bottom:9px;overflow:hidden}
-.act .bar{width:5px;border-radius:0 4px 4px 0;flex:none}
-.act .body{flex:1;min-width:0;padding-left:2px}
-.act .t{font-weight:650;font-size:15.5px;display:flex;gap:8px;align-items:center}
-.act .n{color:var(--muted);font-size:13px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.act .tm{color:var(--muted);font-size:12.5px;margin-top:7px;display:flex;gap:8px;align-items:center}
-.pill{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--lime);color:#111}
-.pill.blue{background:var(--cobalt);color:#fff}
-.act.done .t span.title{text-decoration:line-through;color:var(--muted)}
-.check{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);flex:none;align-self:center;display:grid;place-items:center}
-.check svg{width:17px;height:17px;stroke:#111;stroke-width:3;fill:none;opacity:0}
-.check.on{background:var(--lime);border-color:var(--lime)}.check.on svg{opacity:1}
-.check:disabled{opacity:.3}
-.empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:14px}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
-.wd{background:var(--card);border-radius:14px;padding:8px 0 9px;text-align:center}
-.wd .a{font-size:11px;color:var(--muted)}
-.wd .b{font-size:17px;font-weight:650;margin-top:3px}
-.wd .dot{width:5px;height:5px;border-radius:50%;margin:5px auto 0;background:transparent}
-.wd.has .dot{background:var(--faint)}
-.wd.today .b{color:var(--lime)}
-.wd.sel{background:var(--lime);color:#111}.wd.sel .a{color:#3d4a10}.wd.sel .b{color:#111}.wd.sel.has .dot{background:#111}
-.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.nav .lbl{font-weight:650;font-size:16px}
-.nav button.arrow{width:36px;height:36px;border-radius:12px;background:var(--card);font-size:20px;color:var(--muted)}
-.fab{position:fixed;right:max(18px,calc(50% - 262px));bottom:calc(env(safe-area-inset-bottom) + 86px);width:56px;height:56px;border-radius:19px;background:var(--lime);color:#111;font-size:30px;font-weight:400;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:5}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(14,15,19,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:7px 6px calc(env(safe-area-inset-bottom) + 6px);display:flex;justify-content:center;z-index:10}
-.tabs .in{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:560px}
-.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--faint);padding:4px 0}
-.tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tab.on{color:var(--lime)}
-.progress{height:10px;border-radius:99px;background:var(--card2);overflow:hidden}
-.progress i{display:block;height:100%;background:var(--lime);border-radius:99px}
-.progress.over i{background:var(--red)}
-.row{display:flex;align-items:center;gap:12px}
+.app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 30px) 20px calc(env(safe-area-inset-bottom) + 130px)}
 .grow{flex:1;min-width:0}
-.list .it{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
-.list .it:first-child{border-top:0}
+.row{display:flex;align-items:center;gap:12px}
 .muted{color:var(--muted)}.small{font-size:13px}
-.big{font-size:38px;font-weight:750;letter-spacing:-1px}
-.meal h3{margin:0;font-size:15px}
-.x{width:30px;height:30px;border-radius:10px;background:var(--card2);color:var(--muted);font-size:17px;flex:none}
-.addline{color:var(--lime);font-weight:600;font-size:14px;padding:10px 0 2px}
-.switch{width:50px;height:30px;border-radius:99px;background:var(--card2);position:relative;flex:none;transition:background .2s}
-.switch::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
-.switch.on{background:var(--lime)}.switch.on::after{transform:translateX(20px);background:#111}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:14px;padding:4px;margin-bottom:14px}
-.seg button{padding:9px;border-radius:11px;color:var(--muted);font-weight:600}
-.seg button.on{background:var(--card2);color:var(--text)}
-.box{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center}
-.box svg{width:15px;height:15px;stroke:#111;stroke-width:3;fill:none;opacity:0}
+/* üst kısım */
+.hello{display:flex;align-items:center;gap:14px}
+.avatar{width:54px;height:54px;border-radius:50%;overflow:hidden;flex:none;background:var(--lime);color:#111;display:grid;place-items:center;font:700 21px var(--round)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.hello .hi{color:var(--muted);font-size:15px}
+.hello .nm{font:650 24px/1.15 var(--round);letter-spacing:-.3px}
+.circle{width:46px;height:46px;border-radius:50%;background:var(--glass);border:1px solid var(--stroke);display:grid;place-items:center;flex:none;position:relative}
+.circle svg{width:21px;height:21px;stroke:var(--text);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.circle .dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--lime)}
+.circle .dot.busy{background:#FFC83D}.circle .dot.err{background:var(--red)}
+.circle .dot.ok{display:none}
+.headline{font:600 33px/1.12 var(--round);letter-spacing:-.6px;margin:30px 0 22px}
+.headline .muted{font-weight:500}
+.ptitle{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;margin-bottom:22px}
+.ptitle h1{margin:0;text-align:center;font:600 24px var(--round);letter-spacing:-.3px}
+.ptitle .sp{width:46px}
+/* hap seçici */
+.pills{display:flex;gap:6px;background:var(--glass);border:1px solid var(--stroke);border-radius:99px;padding:5px;margin-bottom:20px}
+.pills button{flex:1;padding:12px 6px;border-radius:99px;color:var(--text);font-size:15px;white-space:nowrap}
+.pills button.on{background:var(--lime);color:#111;font-weight:600}
+.pills button .n{opacity:.55;margin-left:3px;font-size:13px}
+.datenav{display:flex;align-items:center;justify-content:center;gap:18px;margin:-6px 0 18px;color:var(--muted)}
+.datenav button.ar{width:34px;height:34px;font-size:22px;color:var(--text)}
+.datenav .lbl{min-width:150px;text-align:center;font-size:15.5px}
+/* karolar */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;border-radius:28px;padding:16px 16px 17px;min-height:158px;display:flex;flex-direction:column;justify-content:space-between;
+  background:var(--glass);border:1px solid var(--stroke);text-align:left;overflow:hidden}
+.tile .tt{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.tile .cat{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);min-width:0;padding-top:4px}
+.tile .cat i{width:9px;height:9px;border-radius:50%;flex:none}
+.tile .cat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .ttl{font:600 17px/1.2 var(--round);margin-top:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .tm{font:400 24px var(--round);letter-spacing:-.4px;margin-top:3px}
+.tile .tm small{font-size:13px;color:var(--muted);letter-spacing:0;margin-left:4px}
+.tile.next{background:var(--cobalt);border-color:transparent}
+.tile.next .cat,.tile.next .tm small{color:rgba(255,255,255,.75)}
+.tile.done{opacity:.5}
+.tile.done .ttl{text-decoration:line-through}
+.tile.add{align-items:center;justify-content:center;gap:8px;border-style:dashed;border-color:rgba(255,255,255,.13);background:rgba(255,255,255,.03);color:var(--muted);font-size:14px}
+.tile.add b{font-size:30px;font-weight:300;color:var(--text);line-height:1}
+.ck{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.22);display:grid;place-items:center;flex:none}
+.ck svg{width:17px;height:17px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.45}
+.ck.on{background:var(--lime);border-color:var(--lime);color:#111}.ck.on svg{opacity:1}
+.ck:disabled{opacity:.35}
+.tile.next .ck{border-color:rgba(255,255,255,.45)}
+.arrow{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+.arrow svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.stat .k{font:600 16px var(--round)}
+.stat .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.stat .v{font:500 34px var(--round);letter-spacing:-1px;margin-top:18px}
+.stat .v small{font-size:14px;color:var(--muted);letter-spacing:0;font-weight:400;margin-left:3px}
+.stat .foot{font-size:12.5px;color:var(--muted);margin-top:4px}
+.stat .foot b{color:var(--text);font-weight:600}
+.sechead{display:flex;align-items:center;justify-content:space-between;margin:30px 4px 14px}
+.sechead h2{margin:0;font:600 19px var(--round)}
+.sechead span{color:var(--muted);font-size:13.5px}
+.empty{color:var(--muted);text-align:center;padding:24px 10px;font-size:14px}
+/* kartlar */
+.card{background:var(--glass);border:1px solid var(--stroke);border-radius:28px;padding:18px;margin-bottom:12px}
+.hero{background:var(--cobalt);border-radius:30px;padding:20px 20px 22px;margin-bottom:12px;position:relative}
+.hero .k{font:600 18px var(--round)}
+.hero .s{font-size:13px;color:rgba(255,255,255,.72);margin-top:2px}
+.hero .v{font:500 46px var(--round);letter-spacing:-1.5px;margin-top:20px}
+.hero .v small{font-size:16px;letter-spacing:0;color:rgba(255,255,255,.72);font-weight:400;margin-left:4px}
+.hero > .arrow{position:absolute;top:18px;right:18px;border-color:rgba(255,255,255,.4)}
+.hero .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.22);margin-top:14px;overflow:hidden}
+.hero .bar i{display:block;height:100%;background:#fff;border-radius:99px}
+.hero .bar.over i{background:var(--lime)}
+.hero .foot{font-size:13px;color:rgba(255,255,255,.8);margin-top:10px}
+.big{font:500 44px var(--round);letter-spacing:-1.4px}
+.progress{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--lime);border-radius:99px}
+.list .it{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid var(--line)}
+.list .it:first-child{border-top:0;padding-top:4px}.list .it:last-child{padding-bottom:4px}
+.box{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);flex:none;display:grid;place-items:center}
+.box svg{width:14px;height:14px;stroke:#111;stroke-width:3;fill:none;opacity:0}
 .box.on{background:var(--lime);border-color:var(--lime)}.box.on svg{opacity:1}
 .task.done .tt{text-decoration:line-through;color:var(--muted)}
-.due{font-size:12px;color:var(--muted);white-space:nowrap}.due.late{color:var(--red)}
-.goalhead{display:flex;align-items:center;gap:12px}
-.ring{width:52px;height:52px;flex:none}
-/* sayfa altı (sheet) */
+.due{font-size:12px;color:var(--muted);white-space:nowrap;background:var(--glass2);padding:4px 9px;border-radius:99px}.due.late{color:#111;background:var(--red)}
+.x{width:32px;height:32px;border-radius:50%;background:var(--glass2);color:var(--muted);font-size:17px;flex:none}
+.switch{width:52px;height:32px;border-radius:99px;background:var(--glass2);position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch.on{background:var(--lime)}.switch.on::after{transform:translateX(20px);background:#111}
+.ring{width:54px;height:54px;flex:none}
+.goalhead{display:flex;align-items:center;gap:14px}
+.addline{color:var(--lime);font-weight:600;font-size:14.5px;padding:12px 0 2px}
+/* alt menü */
+.tabs{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;justify-content:center;z-index:10;pointer-events:none}
+.tabs .in{pointer-events:auto;display:flex;gap:10px;padding:8px;border-radius:99px;background:rgba(28,30,36,.78);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.tab{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:rgba(255,255,255,.75);transition:background .2s,color .2s}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{background:var(--lime);color:#111}
+/* sayfa altı */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:#121419;border-radius:24px 24px 0 0;max-height:90vh;overflow:auto;transform:translateY(105%);transition:transform .25s ease;padding:10px 18px calc(env(safe-area-inset-bottom) + 20px);max-width:560px;margin:0 auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:#15171C;border-radius:32px 32px 0 0;max-height:90vh;overflow:auto;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:10px 20px calc(env(safe-area-inset-bottom) + 22px);max-width:560px;margin:0 auto}
 .sheet.on{transform:none}
-.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
-.sheet h3{margin:4px 0 16px;font-size:19px}
-.f{margin-bottom:13px}
-.f label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 6px 2px}
-.f input,.f select,.f textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+.grab{width:40px;height:5px;border-radius:9px;background:rgba(255,255,255,.15);margin:0 auto 14px}
+.sheet h3{margin:4px 0 18px;font:600 21px var(--round)}
+.sheet .card{background:rgba(255,255,255,.05)}
+.f{margin-bottom:14px}
+.f label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 7px 4px}
+.f input,.f select,.f textarea{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--stroke);border-radius:16px;padding:13px 14px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
 .f input:focus,.f select:focus,.f textarea:focus{border-color:var(--lime)}
-.f textarea{min-height:76px;resize:vertical}
+.f textarea{min-height:80px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.colors{display:flex;flex-wrap:wrap;gap:9px}
-.colors button{width:30px;height:30px;border-radius:50%;border:3px solid transparent}
+.colors{display:flex;flex-wrap:wrap;gap:10px}
+.colors button{width:32px;height:32px;border-radius:50%;border:3px solid transparent}
 .colors button.on{border-color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
-.chips button{padding:8px 12px;border-radius:99px;background:var(--card);color:var(--muted);font-size:13.5px;font-weight:600}
-.chips button.on{background:var(--lime);color:#111}
-.btn{display:block;width:100%;padding:14px;border-radius:15px;background:var(--lime);color:#111;font-weight:700;font-size:16px;margin-top:6px}
-.btn.ghost{background:var(--card2);color:var(--text)}
-.btn.danger{background:transparent;color:var(--red);border:1px solid #3a2226}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-150%);background:#262a33;color:var(--text);padding:10px 16px;border-radius:14px;font-size:14px;z-index:40;transition:transform .25s;max-width:90%;text-align:center}
+.chips button{padding:9px 14px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--text);font-size:14px}
+.chips button.on{background:var(--lime);color:#111;font-weight:600}
+.btn{display:block;width:100%;padding:16px;border-radius:99px;background:var(--lime);color:#111;font-weight:650;font-size:16px;margin-top:8px}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--text)}
+.btn.danger{background:transparent;color:var(--red)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-160%);background:rgba(40,43,51,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--text);padding:11px 18px;border-radius:99px;font-size:14px;z-index:40;transition:transform .25s;max-width:90%;text-align:center}
 .toast.on{transform:translate(-50%,0)}
 .loading{display:grid;place-items:center;min-height:70vh;color:var(--muted);text-align:center;gap:10px}
-.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--card2);border-top-color:var(--lime);animation:sp 0.8s linear infinite;margin:0 auto 12px}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--glass2);border-top-color:var(--lime);animation:sp .8s linear infinite;margin:0 auto 12px}
 @keyframes sp{to{transform:rotate(360deg)}}
 svg.spark{width:100%;height:90px;display:block}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}.top h1{font:600 30px var(--round);margin:0}.top .sub{color:var(--muted);margin-top:3px}
 </style>
 </head>
 <body>
@@ -260,7 +288,6 @@ setInterval(poll,20000);
 document.addEventListener('visibilitychange',function(){ if(!document.hidden){ poll(); render(); } });
 window.addEventListener('beforeunload',function(e){ if(pending.length){flush();e.preventDefault();e.returnValue='';} });
 
-function setSync(s){var el=document.getElementById('sync'); if(el) el.className='sync'+(s==='ok'?'':' '+s); S.syncState=s}
 var toastTimer;
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('on')},2600)}
 
@@ -301,31 +328,26 @@ function upsert(listKey,obj){
 function removeById(listKey,id){mutate(function(d){d[listKey]=d[listKey].filter(function(x){return x.id!==id})})}
 
 // ================= Görünüm =================
-var TABS=[['home','Bugün','home'],['program','Program','cal'],['food','Beslenme','food'],['tasks','Görevler','task'],['weight','Kilo','weight']];
+var TABS=[['home','home'],['program','cal'],['food','food'],['tasks','task']];
+var ARROW='<svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+var BACK='<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>';
+var PLUS='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
 function go(t){S.tab=t;render();window.scrollTo(0,0)}
 function render(){
   if(!S.data) return;
   var tabs=document.getElementById('tabs');tabs.style.display='';
-  tabs.firstChild.innerHTML=TABS.map(function(t){return '<button class="tab'+(S.tab===t[0]?' on':'')+'" onclick="go(\''+t[0]+'\')">'+ICON[t[2]]+t[1]+'</button>'}).join('');
-  var html={home:viewHome,program:viewProgram,food:viewFood,tasks:viewTasks,weight:viewWeight}[S.tab]();
-  document.getElementById('app').innerHTML=html;
+  var cur=(S.tab==='weight'||S.tab==='sport')?'home':S.tab;
+  tabs.firstChild.innerHTML=TABS.map(function(t){return '<button class="tab'+(cur===t[0]?' on':'')+'" onclick="go(\''+t[0]+'\')" aria-label="'+t[0]+'">'+ICON[t[1]]+'</button>'}).join('');
+  document.getElementById('app').innerHTML={home:viewHome,program:viewProgram,food:viewFood,tasks:viewTasks,weight:viewWeight,sport:viewSport}[S.tab]();
   setSync(S.syncState||'ok');
 }
-function header(title,sub){
-  return '<div class="top"><div class="grow"><h1>'+title+'</h1>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div><span class="sync" id="sync"></span><button class="iconbtn" onclick="openSettings()" aria-label="Ayarlar">'+ICON.gear+'</button></div>';
+function setSync(s){S.syncState=s;var el=document.getElementById('sync');if(el)el.className='dot '+s}
+function syncDot(){return '<span class="dot '+(S.syncState||'ok')+'" id="sync"></span>'}
+function pageTitle(title,left,right){
+  return '<div class="ptitle">'+(left||'<span class="sp"></span>')+'<h1>'+title+'</h1>'+(right||'<span class="sp"></span>')+'</div>';
 }
+function gearBtn(){return '<button class="circle" onclick="openSettings()" aria-label="Ayarlar">'+ICON.gear+syncDot()+'</button>'}
 function greeting(){var h=new Date().getHours();return h<5?'İyi geceler':h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar'}
-
-function actRow(a,day){
-  var c=compOf(a.id,day), t=today(), future=day>t;
-  var next = day===t && !c && a.startMinute+a.durationMinutes>nowMinute() && nextActId(day)===a.id;
-  return '<div class="act'+(c?' done':'')+'" onclick="openActivity(\''+a.id+'\',\''+day+'\')">'+
-    '<div class="bar" style="background:'+colorOf(a)+'"></div>'+
-    '<div class="body"><div class="t"><span class="title">'+esc(a.title)+'</span>'+(next?'<span class="pill">Sıradaki</span>':'')+'</div>'+
-    (a.notes?'<div class="n">'+esc(a.notes)+'</div>':'')+
-    '<div class="tm">'+hm(a.startMinute)+' – '+hm(a.startMinute+a.durationMinutes)+' · '+esc(a.category||'')+(ruleOf(a)!=='none'?' · ↻':'')+'</div></div>'+
-    '<button class="check'+(c?' on':'')+'"'+(future?' disabled':'')+' onclick="event.stopPropagation();toggleAct(\''+a.id+'\',\''+day+'\')" aria-label="Tamamla">'+CHECK+'</button></div>';
-}
 function nextActId(day){var n=nowMinute();var l=actsOn(day).filter(function(a){return !compOf(a.id,day)&&a.startMinute+a.durationMinutes>n});return l.length?l[0].id:null}
 function toggleAct(id,day){
   if(day>today()) return;
@@ -333,98 +355,195 @@ function toggleAct(id,day){
   var on=!compOf(id,day); setCompleted(id,day,on,a.durationMinutes);
   if(on) toast('“'+a.title+'” tamamlandı');
 }
+function actTile(a,day,nextId){
+  var c=compOf(a.id,day), future=day>today(), isNext=a.id===nextId&&!c;
+  return '<div class="tile'+(isNext?' next':'')+(c?' done':'')+'" onclick="openActivity(\''+a.id+'\',\''+day+'\')">'+
+    '<div class="tt"><div class="cat"><i style="background:'+(isNext?'#fff':colorOf(a))+'"></i><span>'+(isNext?'Sıradaki':esc(a.category||''))+'</span></div>'+
+    '<button class="ck'+(c?' on':'')+'"'+(future?' disabled':'')+' onclick="event.stopPropagation();toggleAct(\''+a.id+'\',\''+day+'\')" aria-label="Tamamla">'+CHECK+'</button></div>'+
+    '<div><div class="ttl">'+esc(a.title)+'</div><div class="tm">'+hm(a.startMinute)+'<small>'+dur(a.durationMinutes)+'</small></div></div></div>';
+}
+function addTile(day){return '<button class="tile add" onclick="openActivity(null,\''+day+'\')"><b>+</b>Aktivite ekle</button>'}
+function avatar(){
+  var p=S.data.profile||{}, n=p.name||(S.account&&S.account.name)||'?';
+  return '<button class="avatar" onclick="openSettings()" aria-label="Profil">'+(p.photo?'<img src="data:image/jpeg;base64,'+p.photo+'" alt="">':esc(n.charAt(0).toUpperCase()))+'</button>';
+}
 
+function pct(x){return Math.round(Math.max(0,Math.min(1,x))*100)}
+function ringSvg(p,col,size){
+  var r=size/2-5,c=2*Math.PI*r;
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" style="flex:none"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" stroke="rgba(255,255,255,.12)" stroke-width="6" fill="none"/><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" stroke="'+col+'" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+(c*(1-Math.max(0,Math.min(1,p))))+'" transform="rotate(-90 '+size/2+' '+size/2+')"/></svg>';
+}
+function isGym(a){return a&&(a.category==='Spor salonu'||!!a.routineID)}
+function gymMinutes(from,to){
+  var byId={};S.data.activities.forEach(function(a){byId[a.id]=a});
+  var list=S.data.completions.filter(function(c){return c.day>=from&&c.day<=to&&isGym(byId[c.activityID])});
+  return {min:list.reduce(function(s,c){return s+(c.actualMinutes||0)},0),count:list.length};
+}
+function weekStart(day){return addDays(day,-((dow(day)+6)%7))}
+function dietStreak(){
+  var set={};S.data.dietDays.forEach(function(x){set[x]=1});
+  var d=today(); if(!set[d]) d=addDays(d,-1); var n=0; while(set[d]){n++;d=addDays(d,-1)} return n;
+}
+function sumTile(o){
+  return '<button class="tile stat" onclick="'+o.go+'"><div class="tt"><div style="min-width:0"><div class="k">'+o.k+'</div><div class="s" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+o.s+'</div></div></div>'+
+    '<div><div class="v">'+o.v+'</div>'+(o.bar!=null?'<div class="progress" style="margin-top:10px"><i style="width:'+pct(o.bar)+'%;background:'+(o.col||'var(--lime)')+'"></i></div>':'')+(o.foot?'<div class="foot" style="margin-top:8px">'+o.foot+'</div>':'')+'</div></button>';
+}
 function viewHome(){
   var t=today(), d=S.data, name=(d.profile&&d.profile.name)||(S.account&&S.account.name)||'';
-  var w=latestWeight(), goal=calorieGoal(t), e=eaten(t);
-  var monthTasks=d.tasks.filter(function(x){return x.month===monthOf(t)});
-  var openTasks=monthTasks.filter(function(x){return !x.done});
-  var acts=actsOn(t), doneN=acts.filter(function(a){return compOf(a.id,t)}).length;
-  var h=header(greeting()+(name?', '+esc(name):''),longDate(t));
-  h+='<div class="stats">'+
-    '<div class="stat lime" onclick="go(\'weight\')"><div class="k">Kilo</div><div class="v">'+(w?kg(w.kg):'—')+'</div><div class="s">'+(d.plan?'Hedef '+kg(d.plan.targetKg):'kg')+'</div></div>'+
-    '<div class="stat" onclick="go(\'food\')"><div class="k">Kalori</div><div class="v">'+e+'</div><div class="s">'+(goal?'/ '+goal+' kcal':'kcal')+'</div></div>'+
-    '<div class="stat" onclick="go(\'tasks\')"><div class="k">Görev</div><div class="v">'+openTasks.length+'</div><div class="s">bu ay açık</div></div></div>';
-  h+='<div class="card row" onclick="setDiet(\''+t+'\','+(d.dietDays.indexOf(t)<0)+')"><div class="grow"><b>Bugün diyete uydum</b><div class="small muted">Diyet serine sayılır</div></div><span class="switch'+(d.dietDays.indexOf(t)>=0?' on':'')+'"></span></div>';
-  h+='<div class="sec"><h2>Bugünün programı</h2><span class="muted small">'+doneN+'/'+acts.length+' tamamlandı</span></div>';
-  h+=acts.length?acts.map(function(a){return actRow(a,t)}).join(''):'<div class="card empty">Bugün için planlanmış aktivite yok.</div>';
-  var due=openTasks.filter(function(x){return x.dueDay&&x.dueDay<=addDays(t,3)}).sort(function(a,b){return a.dueDay<b.dueDay?-1:1});
-  if(due.length){
-    h+='<div class="sec"><h2>Yaklaşan görevler</h2><button class="link" onclick="go(\'tasks\')">Tümü</button></div><div class="card list">'+due.map(taskRow).join('')+'</div>';
-  }
-  h+='<button class="fab" onclick="openActivity(null,\''+t+'\')" aria-label="Aktivite ekle">+</button>';
+  var acts=actsOn(t), done=acts.filter(function(a){return compOf(a.id,t)}).length, nid=nextActId(t);
+  var nx=nid?acts.filter(function(a){return a.id===nid})[0]:null;
+  var h='<div class="hello">'+avatar()+'<div class="grow"><div class="hi">'+greeting()+'</div><div class="nm">'+esc(name)+'</div></div>'+gearBtn()+'</div>';
+  h+='<div class="headline">'+DAYS[dow(t)]+',<br><span class="muted">'+dparse(t).getDate()+' '+MONTHS[dparse(t).getMonth()]+'</span></div>';
+  // bugün
+  var p=acts.length?done/acts.length:0;
+  h+='<div class="hero" onclick="go(\'program\')"><div class="row" style="align-items:flex-start"><div class="grow"><div class="k">Bugünün ilerlemesi</div><div class="s">'+done+' / '+acts.length+' aktivite tamamlandı</div></div><span class="arrow" style="position:static">'+ARROW+'</span></div>'+
+    '<div class="row" style="margin-top:14px"><div class="grow"><div class="v" style="margin-top:0">%'+pct(p)+'</div><div class="foot">'+(nx?'Sıradaki: <b style="color:#fff">'+esc(nx.title)+'</b> · '+hm(nx.startMinute):acts.length&&done===acts.length?'Hepsini tamamladın 🎉':acts.length?'Bugünün aktiviteleri geride kaldı':'Bugün planlanmış aktivite yok')+'</div></div>'+ringSvg(p,'#fff',84)+'</div></div>';
+  h+='<div class="grid">';
+  // kilo
+  var w=latestWeight(), pl=d.plan, wp=0; if(pl&&w&&pl.startKg!==pl.targetKg) wp=(pl.startKg-w.kg)/(pl.startKg-pl.targetKg);
+  h+=sumTile({go:"go('weight')",k:'Kilo',s:pl?'Hedef '+kg(pl.targetKg)+' kg':'Hedef yok',v:'%'+pct(wp),bar:wp,foot:pl&&w?'<b>'+kg(Math.max(0,w.kg-pl.targetKg))+'</b> kg kaldı':''});
+  // hedefler
+  var goals=d.goals.slice().sort(function(a,b){return goalProgress(a)===1?1:goalProgress(b)===1?-1:0}), g=goals[0];
+  h+=sumTile({go:"S.taskSeg='goals';go('tasks')",k:'Hedefler',s:g?esc(g.title):'Hedef yok',v:'%'+(g?pct(goalProgress(g)):0),bar:g?goalProgress(g):0,col:g?PALETTE[(g.colorIndex||0)%PALETTE.length]:null,foot:g?(g.subgoals||[]).filter(function(x){return x.done}).length+' / '+(g.subgoals||[]).length+' alt hedef':''});
+  // spor
+  var wk=gymMinutes(weekStart(t),t), mo=gymMinutes(monthOf(t)+'-01',t);
+  h+=sumTile({go:"go('sport')",k:'Spor',s:'Bu hafta salonda',v:(wk.min?dur(wk.min):'0 dk'),foot:'<b>'+wk.count+'</b> antrenman'});
+  // kalori
+  var goal=calorieGoal(t), e=eaten(t);
+  h+=sumTile({go:"go('food')",k:'Kalori',s:goal?'Hedef '+goal+' kcal':'Hedef yok',v:e+'<small>kcal</small>',bar:goal?e/goal:0,col:goal&&e>goal?'var(--red)':null,foot:goal?(e<=goal?'<b>'+(goal-e)+'</b> kcal hakkın var':'<b>'+(e-goal)+'</b> kcal fazla'):''});
+  // görevler
+  var mt=d.tasks.filter(function(x){return x.month===monthOf(t)}), md=mt.filter(function(x){return x.done}).length;
+  h+=sumTile({go:"S.taskSeg='tasks';go('tasks')",k:'Görevler',s:MONTHS[dparse(t).getMonth()]+' ayı',v:'%'+(mt.length?pct(md/mt.length):0),bar:mt.length?md/mt.length:0,foot:'<b>'+md+'</b> / '+mt.length+' tamamlandı'});
+  // diyet serisi
+  var st=dietStreak();
+  h+=sumTile({go:"go('food')",k:'Diyet serisi',s:d.dietDays.indexOf(t)>=0?'Bugün uydun ✓':'Bugün işaretlenmedi',v:st+'<small>gün</small>',foot:'Toplam <b>'+d.dietDays.length+'</b> gün'});
+  h+='</div>';
+  return h;
+}
+
+// ================= Spor (telefona özel işaretleme) =================
+function sportKey(rid){return 'mylife.sport.'+today()+'.'+rid}
+function sportDone(rid){try{return JSON.parse(localStorage.getItem(sportKey(rid))||'[]')}catch(e){return []}}
+function setSportDone(rid,list){try{localStorage.setItem(sportKey(rid),JSON.stringify(list))}catch(e){} cleanupSport()}
+function cleanupSport(){try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i); if(k&&k.indexOf('mylife.sport.')===0&&k.indexOf('mylife.sport.'+today())!==0) localStorage.removeItem(k)}}catch(e){}}
+function toggleEx(rid,eid){var l=sportDone(rid),i=l.indexOf(eid); if(i>=0) l.splice(i,1); else l.push(eid); setSportDone(rid,l); render()}
+function resetSport(rid){setSportDone(rid,[]); render()}
+function exRx(e){
+  var parts=[];
+  if(e.durationSeconds){var m=Math.floor(e.durationSeconds/60),s=e.durationSeconds%60; var t=m?(m+' dk'+(s?' '+s+' sn':'')):(s+' sn'); parts.push((e.sets>1?e.sets+' × ':'')+t)}
+  else parts.push((e.sets||1)+' × '+(e.reps||'—'));
+  if(e.restSeconds) parts.push(e.restSeconds+' sn ara');
+  return parts.join(' · ');
+}
+function defaultRoutine(){
+  var rs=S.data.routines||[]; if(!rs.length) return null;
+  var todays=actsOn(today()).filter(function(a){return a.routineID})[0];
+  if(todays&&rs.some(function(r){return r.id===todays.routineID})) return todays.routineID;
+  try{var last=localStorage.getItem('mylife.sport.last'); if(rs.some(function(r){return r.id===last})) return last}catch(e){}
+  return rs[0].id;
+}
+function pickRoutine(id){S.routine=id; try{localStorage.setItem('mylife.sport.last',id)}catch(e){} render()}
+function viewSport(){
+  var t=today(), rs=S.data.routines||[];
+  var h=pageTitle('Spor','<button class="circle" onclick="go(\'home\')" aria-label="Geri">'+BACK+'</button>',gearBtn());
+  var wk=gymMinutes(weekStart(t),t), mo=gymMinutes(monthOf(t)+'-01',t);
+  h+='<div class="hero"><div class="k">Bu hafta salonda</div><div class="s">'+wk.count+' antrenman tamamlandı</div><div class="v">'+(wk.min?dur(wk.min):'0 dk')+'</div><div class="foot">Bu ay toplam '+(mo.min?dur(mo.min):'0 dk')+' · '+mo.count+' antrenman</div></div>';
+  if(!rs.length) return h+'<div class="card empty">Henüz antrenman programı yok.<br>Programları Mac uygulamasındaki Spor bölümünden oluşturabilirsin.</div>';
+  var rid=S.routine&&rs.some(function(r){return r.id===S.routine})?S.routine:defaultRoutine();
+  var r=rs.filter(function(x){return x.id===rid})[0], ex=r.exercises||[], dn=sportDone(rid).filter(function(id){return ex.some(function(e){return e.id===id})});
+  h+='<div class="sechead"><h2>Program</h2><span>Bugünün işaretleri</span></div>';
+  if(rs.length>1) h+='<div class="chips" style="margin:-2px 0 14px">'+rs.map(function(x){return '<button class="'+(x.id===rid?'on':'')+'" onclick="pickRoutine(\''+x.id+'\')">'+esc(x.name||'Program')+'</button>'}).join('')+'</div>';
+  var p=ex.length?dn.length/ex.length:0;
+  h+='<div class="card"><div class="row"><div class="grow"><div style="font:600 18px var(--round)">'+esc(r.name||'Program')+'</div><div class="small muted" style="margin-top:2px">'+dn.length+' / '+ex.length+' hareket'+(r.note?' · '+esc(r.note):'')+'</div></div>'+ringSvg(p,'#CCF33A',56)+'</div>'+
+    '<div class="list" style="margin-top:10px">'+ex.map(function(e,i){var on=dn.indexOf(e.id)>=0;
+      return '<div class="it task'+(on?' done':'')+'" onclick="toggleEx(\''+rid+'\',\''+e.id+'\')"><span class="box'+(on?' on':'')+'">'+CHECK+'</span><div class="grow"><div class="tt">'+esc(e.name)+'</div><div class="small" style="margin-top:3px"><span style="color:var(--lime)">'+exRx(e)+'</span><span class="muted"> · '+esc(e.group||'')+(e.note?' · '+esc(e.note):'')+'</span></div></div></div>'}).join('')+'</div></div>';
+  if(ex.length&&dn.length===ex.length) h+='<div class="card row" style="border-color:rgba(204,243,58,.4)"><div class="grow"><b>Antrenman tamam! 💪</b><div class="small muted">Programdaki aktiviteyi de tamamlandı olarak işaretlemeyi unutma.</div></div></div>';
+  if(dn.length) h+='<button class="btn ghost" onclick="resetSport(\''+rid+'\')">İşaretleri sıfırla</button>';
+  h+='<div class="small muted" style="text-align:center;margin-top:14px">İşaretler yalnızca bu telefonda tutulur ve her gün sıfırlanır.</div>';
   return h;
 }
 
 function viewProgram(){
   var sel=S.progDay, t=today();
-  var monday=addDays(sel,-((dow(sel)+6)%7));
-  var h=header('Program',monthTitle(monthOf(sel)));
-  h+='<div class="nav"><button class="arrow" onclick="S.progDay=addDays(S.progDay,-7);render()">‹</button><button class="lbl" onclick="S.progDay=today();render()">'+(monday<=t&&t<=addDays(monday,6)?'Bu hafta':shortDate(monday)+' – '+shortDate(addDays(monday,6)))+'</button><button class="arrow" onclick="S.progDay=addDays(S.progDay,7);render()">›</button></div>';
-  h+='<div class="week">';
-  for(var i=0;i<7;i++){var dd=addDays(monday,i);var has=actsOn(dd).length>0;
-    h+='<button class="wd'+(dd===sel?' sel':'')+(dd===t?' today':'')+(has?' has':'')+'" onclick="S.progDay=\''+dd+'\';render()"><div class="a">'+DAY3[dow(dd)]+'</div><div class="b">'+dparse(dd).getDate()+'</div><div class="dot"></div></button>'}
-  h+='</div><div class="sec"><h2>'+longDate(sel)+'</h2></div>';
-  var acts=actsOn(sel);
-  h+=acts.length?acts.map(function(a){return actRow(a,sel)}).join(''):'<div class="card empty">Bu gün için aktivite yok.<br>Eklemek için + düğmesine bas.</div>';
-  h+='<button class="fab" onclick="openActivity(null,\''+sel+'\')" aria-label="Aktivite ekle">+</button>';
+  var monday=addDays(sel,-((dow(sel)+6)%7)), sunday=addDays(monday,6);
+  var h=pageTitle('Program','',syncWrap('<button class="circle" onclick="openActivity(null,S.progDay)" aria-label="Aktivite ekle">'+PLUS+'</button>'));
+  var thisWeek=monday<=t&&t<=sunday;
+  h+='<div class="datenav"><button class="ar" onclick="S.progDay=addDays(S.progDay,-7);render()">‹</button><button class="lbl" onclick="S.progDay=today();render()">'+(thisWeek?'Bu hafta':dparse(monday).getDate()+' – '+shortDate(sunday))+'</button><button class="ar" onclick="S.progDay=addDays(S.progDay,7);render()">›</button></div>';
+  h+='<div class="pills">';
+  for(var i=0;i<7;i++){var dd=addDays(monday,i);
+    h+='<button class="'+(dd===sel?'on':'')+'" style="padding:9px 0;line-height:1.25" onclick="S.progDay=\''+dd+'\';render()"><div style="font-size:11.5px;opacity:.7">'+DAY3[dow(dd)]+'</div><div style="font:600 16px var(--round)'+(dd===t&&dd!==sel?';color:var(--lime)':'')+'">'+dparse(dd).getDate()+'</div></button>'}
+  h+='</div>';
+  var acts=actsOn(sel), nid=sel===t?nextActId(t):null;
+  h+='<div class="sechead" style="margin-top:6px"><h2>'+(sel===t?'Bugün':DAYS[dow(sel)])+'</h2><span>'+dparse(sel).getDate()+' '+MONTHS[dparse(sel).getMonth()]+' · '+acts.length+' aktivite</span></div>';
+  h+='<div class="grid">'+acts.map(function(a){return actTile(a,sel,nid)}).join('')+addTile(sel)+'</div>';
   return h;
 }
+function syncWrap(btn){return btn}
 
 function viewFood(){
   var day=S.nutDay, goal=calorieGoal(day), e=eaten(day), d=S.data;
-  var h=header('Beslenme',day===today()?'Bugün':longDate(day));
-  h+='<div class="nav"><button class="arrow" onclick="S.nutDay=addDays(S.nutDay,-1);render()">‹</button><button class="lbl" onclick="S.nutDay=today();render()">'+(day===today()?'Bugün':shortDate(day)+' '+DAY3[dow(day)])+'</button><button class="arrow" onclick="S.nutDay=addDays(S.nutDay,1);render()">›</button></div>';
+  var h=pageTitle('Beslenme','',gearBtn());
+  h+='<div class="datenav"><button class="ar" onclick="S.nutDay=addDays(S.nutDay,-1);render()">‹</button><button class="lbl" onclick="S.nutDay=today();render()">'+(day===today()?'Bugün':shortDate(day)+' '+DAYS[dow(day)])+'</button><button class="ar" onclick="S.nutDay=addDays(S.nutDay,1);render()">›</button></div>';
   var pct=goal?Math.min(1,e/goal):0;
-  h+='<div class="card"><div class="row"><div class="grow"><div class="muted small">Alınan kalori</div><div class="big">'+e+'<span class="muted" style="font-size:16px;font-weight:500"> / '+(goal||'—')+' kcal</span></div></div><button class="iconbtn" onclick="openCalGoal()" aria-label="Kalori hedefi">'+ICON.gear+'</button></div>'+
-    '<div class="progress'+(goal&&e>goal?' over':'')+'" style="margin-top:12px"><i style="width:'+(pct*100)+'%"></i></div>'+
-    '<div class="small muted" style="margin-top:8px">'+(goal?(e<=goal?(goal-e)+' kcal hakkın kaldı':(e-goal)+' kcal hedefin üzerinde'):'Kalori hedefi belirlemek için ayara dokun')+'</div></div>';
-  h+='<div class="card row" onclick="setDiet(\''+day+'\','+(d.dietDays.indexOf(day)<0)+')"><div class="grow"><b>Diyete uydum</b></div><span class="switch'+(d.dietDays.indexOf(day)>=0?' on':'')+'"></span></div>';
+  h+='<div class="hero" onclick="openCalGoal()"><div class="k">Alınan kalori</div><div class="s">'+(goal?'Günlük hedef '+goal+' kcal':'Hedef belirlemek için dokun')+'</div><span class="arrow">'+ARROW+'</span>'+
+    '<div class="v">'+e+'<small>/ '+(goal||'—')+' kcal</small></div><div class="bar'+(goal&&e>goal?' over':'')+'"><i style="width:'+(pct*100)+'%"></i></div>'+
+    '<div class="foot">'+(goal?(e<=goal?(goal-e)+' kcal hakkın kaldı':(e-goal)+' kcal hedefin üzerindesin'):'')+'</div></div>';
+  var on=d.dietDays.indexOf(day)>=0;
+  h+='<div class="card row" style="padding:14px 16px 14px 20px;border-radius:99px" onclick="setDiet(\''+day+'\','+!on+')"><div class="grow" style="font:600 16px var(--round)">Diyete uydum</div><span class="switch'+(on?' on':'')+'"></span></div>';
+  h+='<div class="sechead"><h2>Öğünler</h2><span>'+d.foods.filter(function(f){return f.day===day}).length+' kayıt</span></div><div class="grid">';
   MEALS.forEach(function(m){
-    var items=d.foods.filter(function(f){return f.day===day&&f.meal===m[0]}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});
+    var items=d.foods.filter(function(f){return f.day===day&&f.meal===m[0]});
     var sum=items.reduce(function(s,f){return s+(f.kcal||0)},0);
-    if(!items.length&&m[0]==='drink') { h+='<button class="addline" style="display:block;margin:0 4px 12px" onclick="openFood(null,\'drink\')">+ İçecek ekle</button>'; return; }
-    h+='<div class="card meal"><div class="row"><h3 class="grow">'+m[1]+'</h3><span class="muted small">'+sum+' kcal</span></div><div class="list" style="margin-top:4px">'+
-      items.map(function(f){return '<div class="it" onclick="openFood(\''+f.id+'\')"><div class="grow"><div>'+esc(f.name)+'</div><div class="small muted">'+esc(f.amount||'')+'</div></div><b>'+f.kcal+'</b><span class="muted small">kcal</span></div>'}).join('')+
-      '</div><button class="addline" onclick="openFood(null,\''+m[0]+'\')">+ Ekle</button></div>';
+    h+='<button class="tile stat" onclick="openMeal(\''+m[0]+'\')"><div class="tt"><div style="min-width:0"><div class="k">'+m[1]+'</div><div class="s" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(items.length?items.map(function(f){return esc(f.name)}).join(', '):'Henüz yok')+'</div></div><span class="arrow">'+(items.length?ARROW:PLUS)+'</span></div><div class="v">'+sum+'<small>kcal</small></div></button>';
   });
+  h+='</div>';
   return h;
+}
+function openMeal(meal){
+  var day=S.nutDay, m=MEALS.filter(function(x){return x[0]===meal})[0];
+  var items=S.data.foods.filter(function(f){return f.day===day&&f.meal===meal}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});
+  if(!items.length) return openFood(null,meal);
+  var h='<h3>'+m[1]+'</h3><div class="card list">'+items.map(function(f){return '<div class="it" onclick="openFood(\''+f.id+'\')"><div class="grow"><div>'+esc(f.name)+'</div><div class="small muted">'+esc(f.amount||'')+'</div></div><b>'+f.kcal+'</b><span class="muted small">kcal</span></div>'}).join('')+'</div>'+
+    '<button class="btn" onclick="openFood(null,\''+meal+'\')">Yiyecek ekle</button>';
+  openSheet(h);
 }
 
 function taskRow(x){
   var late=!x.done&&x.dueDay&&x.dueDay<today();
   return '<div class="it task'+(x.done?' done':'')+'"><button class="box'+(x.done?' on':'')+'" onclick="toggleTask(\''+x.id+'\')">'+CHECK+'</button>'+
-    '<div class="grow" onclick="openTask(\''+x.id+'\')"><div class="tt">'+esc(x.title)+'</div>'+(x.detail?'<div class="small muted">'+esc(x.detail)+'</div>':'')+'</div>'+
-    (x.dueDay?'<span class="due'+(late?' late':'')+'">'+shortDate(x.dueDay)+'</span>':'')+'</div>';
+    '<div class="grow" onclick="openTask(\''+x.id+'\')"><div class="tt">'+esc(x.title)+'</div>'+(x.detail?'<div class="small muted" style="margin-top:2px">'+esc(x.detail)+'</div>':'')+'</div>'+
+    (x.dueDay&&!x.done?'<span class="due'+(late?' late':'')+'">'+shortDate(x.dueDay)+'</span>':'')+'</div>';
 }
 function toggleTask(id){
   var x=S.data.tasks.filter(function(t){return t.id===id})[0]; if(!x) return; var on=!x.done, t=today();
   mutate(function(d){d.tasks.forEach(function(k){if(k.id===id){k.done=on; if(on) k.doneDay=t; else delete k.doneDay}})});
 }
 function viewTasks(){
-  var h=header(S.taskSeg==='tasks'?'Görevler':'Hedefler',S.taskSeg==='tasks'?monthTitle(S.taskMonth):'Uzun vadeli hedeflerin');
-  h+='<div class="seg"><button class="'+(S.taskSeg==='tasks'?'on':'')+'" onclick="S.taskSeg=\'tasks\';render()">Görevler</button><button class="'+(S.taskSeg==='goals'?'on':'')+'" onclick="S.taskSeg=\'goals\';render()">Hedefler</button></div>';
-  if(S.taskSeg==='tasks'){
-    h+='<div class="nav"><button class="arrow" onclick="S.taskMonth=addMonths(S.taskMonth,-1);render()">‹</button><button class="lbl" onclick="S.taskMonth=monthOf(today());render()">'+monthTitle(S.taskMonth)+'</button><button class="arrow" onclick="S.taskMonth=addMonths(S.taskMonth,1);render()">›</button></div>';
+  var seg=S.taskSeg;
+  var h=pageTitle(seg==='tasks'?'Görevler':'Hedefler','',seg==='tasks'?'<button class="circle" onclick="openTask(null)" aria-label="Görev ekle">'+PLUS+'</button>':gearBtn());
+  h+='<div class="pills"><button class="'+(seg==='tasks'?'on':'')+'" onclick="S.taskSeg=\'tasks\';render()">Görevler</button><button class="'+(seg==='goals'?'on':'')+'" onclick="S.taskSeg=\'goals\';render()">Hedefler</button></div>';
+  if(seg==='tasks'){
+    h+='<div class="datenav"><button class="ar" onclick="S.taskMonth=addMonths(S.taskMonth,-1);render()">‹</button><button class="lbl" onclick="S.taskMonth=monthOf(today());render()">'+monthTitle(S.taskMonth)+'</button><button class="ar" onclick="S.taskMonth=addMonths(S.taskMonth,1);render()">›</button></div>';
     var list=S.data.tasks.filter(function(x){return x.month===S.taskMonth}).sort(function(a,b){
-      if(a.done!==b.done) return a.done?1:-1; return (a.dueDay||'9999')<(b.dueDay||'9999')?-1:(a.dueDay||'9999')>(b.dueDay||'9999')?1:(a.createdAt||0)-(b.createdAt||0)});
+      if(a.done!==b.done) return a.done?1:-1; var A=a.dueDay||'9999',B=b.dueDay||'9999'; return A<B?-1:A>B?1:(a.createdAt||0)-(b.createdAt||0)});
     var done=list.filter(function(x){return x.done}).length;
-    if(list.length) h+='<div class="card"><div class="row small"><span class="grow muted">İlerleme</span><b>'+done+'/'+list.length+'</b></div><div class="progress" style="margin-top:10px"><i style="width:'+(done/list.length*100)+'%"></i></div></div>';
-    h+=list.length?'<div class="card list">'+list.map(taskRow).join('')+'</div>':'<div class="card empty">Bu ay için görev yok.</div>';
-    h+='<button class="fab" onclick="openTask(null)" aria-label="Görev ekle">+</button>';
+    if(list.length) h+='<div class="hero" style="padding:18px 20px"><div class="row"><div class="grow"><div class="k">Bu ayın ilerlemesi</div><div class="s">'+done+' / '+list.length+' görev tamamlandı</div></div><div style="font:500 30px var(--round)">%'+Math.round(done/list.length*100)+'</div></div><div class="bar"><i style="width:'+(done/list.length*100)+'%"></i></div></div>';
+    var open=list.filter(function(x){return !x.done}), closed=list.filter(function(x){return x.done});
+    h+=open.length?'<div class="card list">'+open.map(taskRow).join('')+'</div>':(list.length?'':'<div class="card empty">Bu ay için görev yok.<br>Eklemek için + düğmesine bas.</div>');
+    if(closed.length) h+='<div class="sechead" style="margin-top:22px"><h2>Tamamlananlar</h2><span>'+closed.length+'</span></div><div class="card list">'+closed.map(taskRow).join('')+'</div>';
   } else {
     var goals=S.data.goals;
-    if(!goals.length) h+='<div class="card empty">Henüz hedef yok. Hedefleri Mac uygulamasından ya da + ile ekleyebilirsin.</div>';
+    if(!goals.length) h+='<div class="card empty">Henüz hedef yok. Hedefleri Mac uygulamasından ekleyebilirsin.</div>';
     goals.forEach(function(g){
       var p=goalProgress(g), col=PALETTE[(g.colorIndex||0)%PALETTE.length], open=S.openGoal===g.id, subs=g.subgoals||[];
-      var r=22,c=2*Math.PI*r;
+      var r=23,c=2*Math.PI*r;
       h+='<div class="card"><div class="goalhead" onclick="S.openGoal=S.openGoal===\''+g.id+'\'?null:\''+g.id+'\';render()">'+
-        '<svg class="ring" viewBox="0 0 52 52"><circle cx="26" cy="26" r="'+r+'" stroke="#262A32" stroke-width="6" fill="none"/><circle cx="26" cy="26" r="'+r+'" stroke="'+col+'" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+(c*(1-p))+'" transform="rotate(-90 26 26)"/><text x="26" y="30" text-anchor="middle" fill="#F2F3F5" font-size="12" font-weight="700">%'+Math.round(p*100)+'</text></svg>'+
-        '<div class="grow"><b>'+esc(g.title)+'</b><div class="small muted">'+(g.dueDay?shortDate(g.dueDay)+' '+dparse(g.dueDay).getFullYear()+' · ':'')+subs.filter(function(s){return s.done}).length+'/'+subs.length+' alt hedef</div></div><span class="muted">'+(open?'▴':'▾')+'</span></div>';
+        '<svg class="ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="'+r+'" stroke="rgba(255,255,255,.1)" stroke-width="6" fill="none"/><circle cx="27" cy="27" r="'+r+'" stroke="'+col+'" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+(c*(1-p))+'" transform="rotate(-90 27 27)"/><text x="27" y="31" text-anchor="middle" fill="#F4F5F7" font-size="12" font-weight="700">%'+Math.round(p*100)+'</text></svg>'+
+        '<div class="grow"><div style="font:600 17px var(--round)">'+esc(g.title)+'</div><div class="small muted" style="margin-top:2px">'+(g.dueDay?shortDate(g.dueDay)+' '+dparse(g.dueDay).getFullYear()+' · ':'')+subs.filter(function(s){return s.done}).length+'/'+subs.length+' alt hedef</div></div><span class="arrow" style="transform:rotate('+(open?'-45deg':'135deg')+')">'+ARROW+'</span></div>';
       if(open){
-        if(g.detail) h+='<div class="small muted" style="margin:12px 0 0">'+esc(g.detail)+'</div>';
-        h+='<div class="list" style="margin-top:8px">'+subs.map(function(s){return '<div class="it task'+(s.done?' done':'')+'"><button class="box'+(s.done?' on':'')+'" onclick="toggleSub(\''+g.id+'\',\''+s.id+'\')">'+CHECK+'</button><div class="grow tt">'+esc(s.title)+'</div></div>'}).join('')+'</div>'+
-          '<div class="row" style="margin-top:10px"><div class="f grow" style="margin:0"><input id="newsub" placeholder="Yeni alt hedef" onkeydown="if(event.key===\'Enter\')addSub(\''+g.id+'\')"></div><button class="x" style="width:44px;height:44px;color:var(--lime);font-size:22px" onclick="addSub(\''+g.id+'\')">+</button></div>';
+        if(g.detail) h+='<div class="small muted" style="margin:14px 0 4px">'+esc(g.detail)+'</div>';
+        h+='<div class="list" style="margin-top:10px">'+subs.map(function(s){return '<div class="it task'+(s.done?' done':'')+'"><button class="box'+(s.done?' on':'')+'" onclick="toggleSub(\''+g.id+'\',\''+s.id+'\')">'+CHECK+'</button><div class="grow tt">'+esc(s.title)+'</div></div>'}).join('')+'</div>'+
+          '<div class="row" style="margin-top:12px"><div class="f grow" style="margin:0"><input id="newsub" placeholder="Yeni alt hedef" onkeydown="if(event.key===\'Enter\')addSub(\''+g.id+'\')"></div><button class="circle" style="background:var(--lime);border:0" onclick="addSub(\''+g.id+'\')"><svg viewBox="0 0 24 24" style="stroke:#111"><path d="M12 5v14M5 12h14"/></svg></button></div>';
       }
       h+='</div>';
     });
@@ -443,37 +562,35 @@ function addSub(gid){
 
 function viewWeight(){
   var d=S.data, w=latestWeight(), p=d.plan;
-  var h=header('Kilo',w?'Son ölçüm '+shortDate(w.day):'Henüz ölçüm yok');
-  h+='<div class="card"><div class="muted small">Güncel</div><div class="big">'+(w?kg(w.kg):'—')+'<span class="muted" style="font-size:17px;font-weight:500"> kg</span></div>';
-  if(p&&w){
-    var total=p.startKg-p.targetKg, doneKg=p.startKg-w.kg, pct=total!==0?Math.max(0,Math.min(1,doneKg/total)):0;
-    h+='<div class="progress" style="margin-top:12px"><i style="width:'+(pct*100)+'%"></i></div>'+
-      '<div class="row small" style="margin-top:9px"><span class="grow muted">Başlangıç '+kg(p.startKg)+' → Hedef '+kg(p.targetKg)+'</span><b>%'+Math.round(pct*100)+'</b></div>'+
-      '<div class="small" style="margin-top:6px">'+(Math.abs(w.kg-p.targetKg)<0.05?'Hedefe ulaştın! 🎉':'Hedefe <b>'+kg(Math.abs(w.kg-p.targetKg))+' kg</b> kaldı')+'</div>';
-  }
-  h+='</div>';
+  var h=pageTitle('Kilo','<button class="circle" onclick="go(\'home\')" aria-label="Geri">'+BACK+'</button>','<button class="circle" onclick="openWeight()" aria-label="Kilo gir">'+PLUS+'</button>');
+  var pct=0; if(p&&w){var total=p.startKg-p.targetKg; pct=total!==0?Math.max(0,Math.min(1,(p.startKg-w.kg)/total)):0}
+  h+='<div class="hero"><div class="k">Güncel kilo</div><div class="s">'+(w?longDate(w.day):'Henüz ölçüm yok')+'</div><span class="arrow" onclick="openWeight()">'+PLUS+'</span>'+
+    '<div class="v">'+(w?kg(w.kg):'—')+'<small>kg</small></div>'+
+    (p&&w?'<div class="bar"><i style="width:'+(pct*100)+'%"></i></div><div class="foot">'+kg(p.startKg)+' → '+kg(p.targetKg)+' kg · %'+Math.round(pct*100)+' tamamlandı</div>':'')+'</div>';
   var list=d.weights.slice().sort(function(a,b){return a.day<b.day?-1:1});
+  if(p&&w) h+='<div class="grid" style="margin-bottom:12px"><div class="tile stat" style="min-height:120px"><div class="k">Hedefe kalan</div><div class="v" style="margin-top:10px">'+kg(Math.max(0,w.kg-p.targetKg))+'<small>kg</small></div></div><div class="tile stat" style="min-height:120px"><div class="k">Verilen</div><div class="v" style="margin-top:10px">'+kg(Math.max(0,p.startKg-w.kg))+'<small>kg</small></div></div></div>';
   if(list.length>1){
-    var vals=list.slice(-30).map(function(x){return x.kg}), mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals), W=320, H=90;
-    if(p){mn=Math.min(mn,p.targetKg)} var rng=(mx-mn)||1;
-    var pts=vals.map(function(v,i){return [(i/(vals.length-1))*(W-12)+6, H-8-((v-mn)/rng)*(H-16)]});
-    h+='<div class="card"><svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><polyline fill="none" stroke="#CCF33A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="'+pts.map(function(x){return x.join(',')}).join(' ')+'"/>'+
-      (p?'<line x1="0" x2="'+W+'" y1="'+(H-8-((p.targetKg-mn)/rng)*(H-16))+'" y2="'+(H-8-((p.targetKg-mn)/rng)*(H-16))+'" stroke="#2251FF" stroke-dasharray="4 4"/>':'')+'</svg></div>';
+    var vals=list.slice(-30).map(function(x){return x.kg}), mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals), W=320, H=90, rng=(mx-mn)||1;
+    var pts=vals.map(function(v,i){return [(i/(vals.length-1))*(W-12)+6, H-10-((v-mn)/rng)*(H-20)]});
+    h+='<div class="card"><div class="small muted" style="margin-bottom:10px">Son '+vals.length+' ölçüm</div><svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><polyline fill="none" stroke="#CCF33A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="'+pts.map(function(x){return x.join(',')}).join(' ')+'"/></svg></div>';
   }
-  h+='<div class="card"><b>Kilo gir</b><div class="two" style="margin-top:12px"><div class="f" style="margin:0"><input id="wkg" inputmode="decimal" placeholder="örn. 92,8"></div><div class="f" style="margin:0"><input id="wday" type="date" value="'+today()+'" max="'+today()+'"></div></div><button class="btn" onclick="saveWeight()">Kaydet</button></div>';
   if(list.length){
-    h+='<div class="sec"><h2>Geçmiş</h2></div><div class="card list">'+list.slice().reverse().map(function(x,i,arr){
+    h+='<div class="sechead"><h2>Geçmiş</h2><span>'+list.length+' ölçüm</span></div><div class="card list">'+list.slice().reverse().map(function(x,i,arr){
       var prev=arr[i+1], diff=prev?x.kg-prev.kg:null;
-      return '<div class="it"><div class="grow"><b>'+kg(x.kg)+' kg</b><div class="small muted">'+longDate(x.day)+'</div></div>'+(diff!=null?'<span class="small" style="color:'+(diff<=0?'var(--lime)':'var(--red)')+'">'+(diff>0?'+':'')+kg(diff)+'</span>':'')+'<button class="x" onclick="delWeight(\''+x.id+'\')">×</button></div>'}).join('')+'</div>';
-  }
+      return '<div class="it"><div class="grow"><div style="font:600 16px var(--round)">'+kg(x.kg)+' kg</div><div class="small muted">'+longDate(x.day)+'</div></div>'+(diff!=null?'<span class="due" style="color:'+(diff<=0?'var(--lime)':'var(--red)')+'">'+(diff>0?'+':'')+kg(diff)+'</span>':'')+'<button class="x" onclick="delWeight(\''+x.id+'\')">×</button></div>'}).join('')+'</div>';
+  } else h+='<div class="card empty">İlk ölçümünü eklemek için + düğmesine bas.</div>';
   return h;
+}
+function openWeight(){
+  openSheet('<h3>Kilo gir</h3><div class="two"><div class="f"><label>Kilo (kg)</label><input id="wkg" inputmode="decimal" placeholder="örn. 92,8"></div><div class="f"><label>Tarih</label><input id="wday" type="date" value="'+today()+'" max="'+today()+'"></div></div><button class="btn" onclick="saveWeight()">Kaydet</button>');
+  setTimeout(function(){var e=document.getElementById('wkg');e&&e.focus()},300);
 }
 function saveWeight(){
   var v=num(document.getElementById('wkg').value), day=document.getElementById('wday').value||today();
   if(!(v>20&&v<400)){toast('Geçerli bir kilo gir');return}
   var entry={id:uuid(),day:day,kg:Math.round(v*10)/10};
   mutate(function(d){var ex=d.weights.filter(function(x){return x.day===day})[0]; if(ex){ex.kg=entry.kg} else d.weights.push(JSON.parse(JSON.stringify(entry)))});
-  toast(kg(entry.kg)+' kg kaydedildi');
+  closeSheet(); toast(kg(entry.kg)+' kg kaydedildi');
 }
 function delWeight(id){ask('Bu kilo kaydı silinsin mi?','Sil',function(){removeById('weights',id)})}
 
@@ -494,8 +611,8 @@ function openActivity(id,day){
   var c=a?compOf(a.id,day):null;
   var h='<h3>'+(a?'Aktivite':'Yeni aktivite')+'</h3>';
   if(a){
-    h+='<div class="card row" style="background:var(--card)"><div class="grow"><b>'+(c?'Tamamlandı':'Tamamlanmadı')+'</b><div class="small muted">'+longDate(day)+'</div></div>'+
-      '<button class="check'+(c?' on':'')+'"'+(day>today()?' disabled':'')+' onclick="toggleAct(\''+a.id+'\',\''+day+'\');closeSheet()">'+CHECK+'</button></div>';
+    h+='<div class="card row"><div class="grow"><b>'+(c?'Tamamlandı':'Tamamlanmadı')+'</b><div class="small muted">'+longDate(day)+'</div></div>'+
+      '<button class="ck'+(c?' on':'')+'"'+(day>today()?' disabled':'')+' onclick="toggleAct(\''+a.id+'\',\''+day+'\');closeSheet()">'+CHECK+'</button></div>';
   }
   h+='<div class="f"><label>Başlık</label><input id="a_title" value="'+esc(a?a.title:'')+'" placeholder="örn. Yürüyüş"></div>'+
     '<div class="f"><label>Kategori</label><select id="a_cat">'+cats.map(function(k){return '<option'+((a?a.category:'İş')===k?' selected':'')+'>'+esc(k)+'</option>'}).join('')+'</select></div>'+
@@ -603,7 +720,7 @@ function openSettings(){
   var h='<h3>Ayarlar</h3><div class="card"><div class="small muted">Hesap</div><b>'+esc(S.account.name||'')+'</b><div class="small muted">'+esc(S.account.email)+'</div></div>';
   if(S.accounts.length>1) h+='<div class="f"><label>Kullanıcı değiştir</label><select id="acc" onchange="switchAccount(this.value)">'+S.accounts.map(function(a){return '<option value="'+esc(a.email)+'"'+(a.email===S.account.email?' selected':'')+'>'+esc(a.name)+' · '+esc(a.email)+'</option>'}).join('')+'</select></div>';
   h+='<div class="card small muted">Veriler doğrudan Google Drive\'daki <b>my life</b> klasöründen okunup yazılır; Mac uygulaması değişiklikleri birkaç saniye içinde görür. '+(S.lastSync?'Son eşitleme: '+pad(S.lastSync.getHours())+'.'+pad(S.lastSync.getMinutes()):'')+(pending.length?'<br>Kaydedilmeyi bekleyen '+pending.length+' değişiklik var.':'')+'</div>'+
-    '<button class="btn" onclick="closeSheet();load()">Şimdi eşitle</button>'+(CFG?'<button class="btn ghost" onclick="showLinkSheet()">Başka cihaz ekle</button><button class="btn danger" onclick="resetDevice()">Bu cihazın bağlantısını kaldır</button>':'')+'<div class="small muted" style="text-align:center;margin-top:14px">my life telefon · web 1.1</div>';
+    '<button class="btn" onclick="closeSheet();load()">Şimdi eşitle</button>'+(CFG?'<button class="btn ghost" onclick="showLinkSheet()">Başka cihaz ekle</button><button class="btn danger" onclick="resetDevice()">Bu cihazın bağlantısını kaldır</button>':'')+'<div class="small muted" style="text-align:center;margin-top:14px">my life telefon · web 2.0</div>';
   openSheet(h);
 }
 function switchAccount(email){try{localStorage.setItem('mylife.email',email)}catch(e){} S.account={email:email}; pending=[]; closeSheet(); load()}
