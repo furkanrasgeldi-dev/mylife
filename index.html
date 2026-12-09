@@ -203,10 +203,33 @@ html,body{height:100%;overflow:hidden}
 .notif .tx b{display:block;font:600 15.5px var(--round);margin-bottom:2px}
 .notif .tx span{font-size:13.5px;color:var(--muted);line-height:1.35}
 .notif.gone{transform:translateX(110%);opacity:0}
+
+/* iOS ana ekran uygulamasında görünüm yüksekliği hatası düzeltmesi (--vhfix JS ile hesaplanır) */
+.scroller{bottom:calc(-1 * var(--vhfix,0px))}
+.sheet{bottom:calc(-1 * var(--vhfix,0px))}
+.shade{position:fixed;left:0;right:0;bottom:calc(-1 * var(--vhfix,0px));height:170px;pointer-events:none;z-index:9;
+  background:linear-gradient(to bottom,rgba(10,11,14,0) 0%,rgba(10,11,14,.72) 45%,rgba(10,11,14,.96) 80%,#0A0B0E 100%)}
+/* daha büyük, daha aşağıda menü */
+.tabs{bottom:calc(max(env(safe-area-inset-bottom) - 18px, 8px) - var(--vhfix,0px))}
+.tabs .in{padding:7px;height:72px;width:calc(5*58px + 4*9px + 14px)}
+.tabs .slot,.tabs .ind,.tabs .tab{top:7px;width:58px;height:58px}
+.tabs .ind{left:7px}
+.tabs .tab svg{width:24px;height:24px}
+.app{padding-bottom:calc(env(safe-area-inset-bottom) + 120px)}
+/* belirgin basma hissi */
+.tile,.hero,.card.row,.notif,.btn,.circle,.pills button,.chips button,.avatar,.ck,.box,.x,.datenav button{
+  transition:transform .26s cubic-bezier(.3,1.5,.5,1),filter .2s,background-color .2s,box-shadow .25s,border-color .2s,opacity .2s}
+.pressing{transition-duration:.09s!important}
+.tile.pressing,.card.row.pressing,.notif.pressing{transform:scale(.95);filter:brightness(1.25);border-color:rgba(204,243,58,.45);box-shadow:0 0 0 1px rgba(204,243,58,.25),0 0 30px rgba(204,243,58,.18)}
+.tile:not(.next).pressing,.card.row.pressing,.notif.pressing{background:rgba(255,255,255,.13)}
+.tile.next.pressing,.hero.pressing{transform:scale(.965);filter:brightness(1.2);box-shadow:0 0 36px rgba(34,81,255,.6)}
+.btn.pressing,.circle.pressing,.pills button.pressing,.chips button.pressing,.avatar.pressing,.x.pressing,.datenav button.pressing{transform:scale(.88);filter:brightness(1.35)}
+.ck.pressing,.box.pressing{transform:scale(.78);border-color:var(--lime)}
 </style>
 </head>
 <body>
 <div class="scroller" id="scroller"><div class="app" id="app"><div class="loading"><div><div class="spin"></div>Veriler Drive'dan yükleniyor…</div></div></div></div>
+<div class="shade" id="shade" style="display:none"></div>
 <nav class="tabs" id="tabs" style="display:none"><div class="in" id="tabin"></div></nav>
 <div class="scrim" id="scrim" onclick="closeSheet()"></div>
 <div class="sheet" id="sheet"></div>
@@ -399,12 +422,14 @@ function go(t,opts){
   var a=ORDER.indexOf(S.tab), b=ORDER.indexOf(t);
   S.anim = (a<0&&b>=0)?'in-l':(b<0)?'in-r':(b>a?'in-r':'in-l');
   if(!(opts&&opts.silent)) haptic();
-  S.tab=t; render(); scroller().scrollTop=0;
+  S.tab=t;
+  var doIt=function(){ render(); scroller().scrollTop=0; };
+  if(Date.now()-lastPress<160) setTimeout(doIt,90); else doIt();
 }
 function render(){
   if(!S.data) return;
   var tabs=document.getElementById('tabs');tabs.style.display='';
-  renderTabs();
+  renderTabs(); document.getElementById('shade').style.display='';
   var app=document.getElementById('app');
   app.innerHTML={home:viewHome,program:viewProgram,food:viewFood,tasks:viewTasks,weight:viewWeight,sport:viewSport,notifs:viewNotifs}[S.tab]();
   if(S.anim){ app.classList.remove('in-l','in-r','in-u'); void app.offsetWidth; app.classList.add(S.anim); S.anim=null; }
@@ -412,8 +437,26 @@ function render(){
   if(S.tab==='tasks') setupPager();
 }
 
+
+// ---------- iOS görünüm yüksekliği düzeltmesi ----------
+function fixViewport(){
+  var sa=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches), gap=0;
+  if(sa){ var sh=Math.max(screen.height,screen.width), sw=Math.min(screen.height,screen.width), portrait=window.innerHeight>window.innerWidth;
+    gap=Math.round((portrait?sh:sw)-window.innerHeight); if(gap<0||gap>120) gap=0; }
+  document.documentElement.style.setProperty('--vhfix',gap+'px');
+}
+fixViewport(); window.addEventListener('resize',fixViewport); window.addEventListener('orientationchange',function(){setTimeout(fixViewport,300)});
+// ---------- basma hissi ----------
+document.addEventListener('touchstart',function(){},{passive:true});
+var PRESS='.tile,.hero,.card.row,.notif,.btn,.circle,.pills button,.chips button,.avatar,.ck,.box,.x,.datenav button';
+var pressEl=null, pressT=0, pressX=0, pressY=0, lastPress=0;
+function unpress(){ if(!pressEl) return; var el=pressEl; pressEl=null; var wait=Math.max(0,110-(Date.now()-pressT)); setTimeout(function(){el.classList.remove('pressing')},wait); }
+document.addEventListener('pointerdown',function(e){ var el=e.target.closest&&e.target.closest(PRESS); if(!el) return; unpress(); pressEl=el; pressT=Date.now(); pressX=e.clientX; pressY=e.clientY; el.classList.add('pressing'); },true);
+document.addEventListener('pointermove',function(e){ if(pressEl&&(Math.abs(e.clientX-pressX)>10||Math.abs(e.clientY-pressY)>10)) unpress(); },true);
+document.addEventListener('pointerup',function(){ if(pressEl) lastPress=Date.now(); unpress(); },true);
+document.addEventListener('pointercancel',unpress,true);
 // ---------- sürüklenebilir alt menü ----------
-var TAB_W=52, TAB_G=8, TAB_P=6;
+var TAB_W=58, TAB_G=9, TAB_P=7;
 function tabX(i){return TAB_P+i*(TAB_W+TAB_G)}
 function curTabIndex(){var c=(S.tab==='sport'||S.tab==='notifs')?'home':S.tab; return Math.max(0,TABS.findIndex(function(t){return t[0]===c}))}
 function renderTabs(){
