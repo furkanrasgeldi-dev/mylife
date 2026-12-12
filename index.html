@@ -253,6 +253,36 @@ html,body{height:100%;overflow:hidden}
 @keyframes splashIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
 .splash.out{opacity:0;transform:scale(1.12);pointer-events:none}
 .splash.out .b1,.splash.out .b2{animation-play-state:paused}
+
+/* günler şeridi (sürüklenebilir) */
+.daystrip{position:relative;display:grid;grid-template-columns:repeat(7,1fr);background:var(--glass);border:1px solid var(--stroke);border-radius:99px;padding:5px;margin-bottom:20px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.daystrip .dind{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / 7);border-radius:99px;background:var(--lime);transition:transform .34s cubic-bezier(.3,1.25,.5,1);box-shadow:0 4px 16px rgba(204,243,58,.28)}
+.daystrip .dind.drag{transition:none}
+.daystrip button{position:relative;z-index:1;padding:8px 0 6px;line-height:1.25;color:var(--text);transition:color .2s}
+.daystrip button .a{font-size:11.5px;opacity:.7}
+.daystrip button .b{font:600 16px var(--round)}
+.daystrip button.today .b{color:var(--lime)}
+.daystrip button.on,.daystrip button.on .b{color:#111}
+.daystrip button .dot{width:4px;height:4px;border-radius:50%;margin:3px auto 0;background:currentColor;opacity:0}
+.daystrip button.has .dot{opacity:.55}
+.daypane{touch-action:pan-y}
+.daypane.drag{transition:none}
+.daypane:not(.drag){transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.daypane.in-r{animation:inR .28s cubic-bezier(.2,.8,.2,1)}
+.daypane.in-l{animation:inL .28s cubic-bezier(.2,.8,.2,1)}
+.datenav .wk{display:inline-flex;align-items:center;justify-content:center;padding:6px 14px;border-radius:99px;background:var(--glass);border:1px solid var(--stroke);color:var(--text);min-width:0}
+/* küçük takvim */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin:0 44px 14px 0}
+.calhead .ar{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.07);font-size:22px;color:var(--text)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal.in-r{animation:inR .26s cubic-bezier(.2,.8,.2,1)}.cal.in-l{animation:inL .26s cubic-bezier(.2,.8,.2,1)}
+.cal .h{font-size:12px;color:var(--muted);padding:2px 0 6px}
+.cal button{aspect-ratio:1;border-radius:50%;font:500 16px var(--round);position:relative;color:var(--text);transition:transform .2s,background-color .2s}
+.cal button:active{transform:scale(.88);background:rgba(255,255,255,.1)}
+.cal button.out{opacity:.28}
+.cal button.today{box-shadow:inset 0 0 0 1.5px var(--lime);color:var(--lime)}
+.cal button.sel{background:var(--lime);color:#111;box-shadow:none;font-weight:650}
+.cal button.has::after{content:"";position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;opacity:.6}
 </style>
 </head>
 <body>
@@ -485,6 +515,7 @@ function render(){
   if(S.anim){ app.classList.remove('in-l','in-r','in-u'); void app.offsetWidth; app.classList.add(S.anim); S.anim=null; }
   setSync(S.syncState||'ok');
   if(S.tab==='tasks') setupPager();
+  if(S.tab==='program') setupProgram();
 }
 
 
@@ -666,19 +697,89 @@ function viewSport(){
 
 function viewProgram(){
   var sel=S.progDay, t=today();
-  var monday=addDays(sel,-((dow(sel)+6)%7)), sunday=addDays(monday,6);
-  var h=pageTitle('Program','',syncWrap('<button class="circle" onclick="openActivity(null,S.progDay)" aria-label="Aktivite ekle">'+PLUS+'</button>'));
-  var thisWeek=monday<=t&&t<=sunday;
-  h+='<div class="datenav"><button class="ar" onclick="S.progDay=addDays(S.progDay,-7);render()">‹</button><button class="lbl" onclick="S.progDay=today();render()">'+(thisWeek?'Bu hafta':dparse(monday).getDate()+' – '+shortDate(sunday))+'</button><button class="ar" onclick="S.progDay=addDays(S.progDay,7);render()">›</button></div>';
-  h+='<div class="pills">';
+  var monday=weekStart(sel), sunday=addDays(monday,6), thisWeek=monday<=t&&t<=sunday;
+  var h=pageTitle('Program','','<button class="circle" onclick="openActivity(null,S.progDay)" aria-label="Aktivite ekle">'+PLUS+'</button>');
+  h+='<div class="datenav"><button class="ar" onclick="selectDay(addDays(S.progDay,-7))" aria-label="Önceki hafta">‹</button>'+
+    '<button class="lbl wk" onclick="openCalendar()">'+(thisWeek?'Bu hafta':dparse(monday).getDate()+' – '+shortDate(sunday))+' <svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px;margin-left:3px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></button>'+
+    '<button class="ar" onclick="selectDay(addDays(S.progDay,7))" aria-label="Sonraki hafta">›</button></div>';
+  var si=(dow(sel)+6)%7;
+  h+='<div class="daystrip" id="daystrip"><span class="dind" id="dind" style="transform:translateX('+(si*100)+'%)"></span>';
   for(var i=0;i<7;i++){var dd=addDays(monday,i);
-    h+='<button class="'+(dd===sel?'on':'')+'" style="padding:9px 0;line-height:1.25" onclick="S.progDay=\''+dd+'\';render()"><div style="font-size:11.5px;opacity:.7">'+DAY3[dow(dd)]+'</div><div style="font:600 16px var(--round)'+(dd===t&&dd!==sel?';color:var(--lime)':'')+'">'+dparse(dd).getDate()+'</div></button>'}
-  h+='</div>';
-  var acts=actsOn(sel), nid=sel===t?nextActId(t):null;
-  h+='<div class="sechead" style="margin-top:6px"><h2>'+(sel===t?'Bugün':DAYS[dow(sel)])+'</h2><span>'+dparse(sel).getDate()+' '+MONTHS[dparse(sel).getMonth()]+' · '+acts.length+' aktivite</span></div>';
-  h+='<div class="grid">'+acts.map(function(a){return actTile(a,sel,nid)}).join('')+addTile(sel)+'</div>';
+    h+='<button data-day="'+dd+'" class="'+(dd===sel?'on ':'')+(dd===t?'today ':'')+(actsOn(dd).length?'has':'')+'"><div class="a">'+DAY3[dow(dd)]+'</div><div class="b">'+dparse(dd).getDate()+'</div><div class="dot"></div></button>'}
+  h+='</div><div class="daypane" id="daypane">'+dayContent(sel)+'</div>';
   return h;
 }
+function dayContent(sel){
+  var t=today(), acts=actsOn(sel), nid=sel===t?nextActId(t):null;
+  return '<div class="sechead" style="margin-top:6px"><h2>'+(sel===t?'Bugün':sel===addDays(t,1)?'Yarın':sel===addDays(t,-1)?'Dün':DAYS[dow(sel)])+'</h2><span>'+dparse(sel).getDate()+' '+MONTHS[dparse(sel).getMonth()]+' · '+acts.length+' aktivite</span></div>'+
+    '<div class="grid">'+acts.map(function(a){return actTile(a,sel,nid)}).join('')+addTile(sel)+'</div>';
+}
+// Günü değiştir: aynı haftadaysa yalnızca gün içeriği kayarak değişir, şerit yerinde kalır
+function selectDay(dd,quiet){
+  var old=S.progDay; if(dd===old) return;
+  var dir=dd>old?'in-r':'in-l'; S.progDay=dd; if(!quiet) haptic();
+  var strip=document.getElementById('daystrip'), pane=document.getElementById('daypane');
+  if(S.tab!=='program'||!strip||!pane||weekStart(dd)!==weekStart(old)){ render(); pane=document.getElementById('daypane'); }
+  else {
+    setStripIndex((dow(dd)+6)%7,false);
+    [].forEach.call(strip.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.day===dd)});
+    pane.innerHTML=dayContent(dd);
+  }
+  if(pane){ pane.style.transform=''; pane.style.opacity=''; pane.classList.remove('in-l','in-r','drag'); void pane.offsetWidth; pane.classList.add(dir); }
+}
+function setStripIndex(i,drag,px){
+  var ind=document.getElementById('dind'); if(!ind) return;
+  ind.classList.toggle('drag',!!drag);
+  ind.style.transform=px!=null?'translateX('+px+'px) scale(1.06)':'translateX('+(i*100)+'%)';
+}
+function setupProgram(){
+  var strip=document.getElementById('daystrip'), pane=document.getElementById('daypane'); if(!strip||!pane) return;
+  // günler şeridi: dokun ya da işareti sürükle
+  var down=false, dragging=false, sx=0, last=-1, cellW=0, left=0;
+  function idxAt(x){return Math.max(0,Math.min(6,Math.floor((x-left)/cellW)))}
+  strip.addEventListener('pointerdown',function(e){ var r=strip.getBoundingClientRect(); left=r.left+5; cellW=(r.width-10)/7; down=true; dragging=false; sx=e.clientX; last=(dow(S.progDay)+6)%7; try{strip.setPointerCapture(e.pointerId)}catch(_){} });
+  strip.addEventListener('pointermove',function(e){
+    if(!down) return; if(!dragging&&Math.abs(e.clientX-sx)>6) dragging=true; if(!dragging) return;
+    var x=Math.max(0,Math.min(cellW*6,e.clientX-left-cellW/2)); setStripIndex(0,true,x);
+    var n=idxAt(e.clientX); if(n!==last){ last=n; haptic(); var bs=strip.querySelectorAll('button'); [].forEach.call(bs,function(b,k){b.classList.toggle('on',k===n)}); }
+  });
+  function up(e){ if(!down) return; down=false; var n=dragging?last:idxAt(e.clientX); dragging=false;
+    var dd=strip.querySelectorAll('button')[n].dataset.day; setStripIndex(n,false);
+    if(dd!==S.progDay) selectDay(dd,true); }
+  strip.addEventListener('pointerup',up);
+  strip.addEventListener('pointercancel',function(){ if(down){down=false;dragging=false;setStripIndex((dow(S.progDay)+6)%7,false)} });
+  // gün içeriği: sağa/sola kaydırınca önceki/sonraki gün
+  var x0=0,y0=0,lock=null,dx=0;
+  pane.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY;lock=null;dx=0},{passive:true});
+  pane.addEventListener('touchmove',function(e){
+    var t=e.touches[0], mx=t.clientX-x0, my=t.clientY-y0;
+    if(lock===null&&(Math.abs(mx)>10||Math.abs(my)>10)){ lock=Math.abs(mx)>Math.abs(my)*1.3?'x':'y'; if(lock==='x'){ pane.classList.add('drag'); if(window.unpress) unpress(); } }
+    if(lock!=='x') return; e.preventDefault(); dx=mx;
+    pane.style.transform='translateX('+(dx*0.85)+'px)'; pane.style.opacity=String(1-Math.min(.5,Math.abs(dx)/600));
+  },{passive:false});
+  pane.addEventListener('touchend',function(){
+    if(lock!=='x') return; pane.classList.remove('drag');
+    if(dx<-70) selectDay(addDays(S.progDay,1)); else if(dx>70) selectDay(addDays(S.progDay,-1));
+    else { pane.style.transform=''; pane.style.opacity=''; }
+  });
+}
+// ---------- küçük takvim ----------
+function openCalendar(){ S.calMonth=monthOf(S.progDay); openSheet('<div id="calbox"></div>'); drawCal(); }
+function drawCal(){
+  var box=document.getElementById('calbox'); if(!box) return;
+  var m=S.calMonth, first=dparse(m+'-01'), start=addDays(m+'-01',-((first.getDay()+6)%7)), t=today();
+  var h='<div class="calhead"><button class="ar" onclick="calNav(-1)" aria-label="Önceki ay">‹</button><h3 style="margin:0;padding:0">'+monthTitle(m)+'</h3><button class="ar" onclick="calNav(1)" aria-label="Sonraki ay">›</button></div><div class="cal" id="calgrid">';
+  ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].forEach(function(d){h+='<div class="h">'+d+'</div>'});
+  for(var i=0;i<42;i++){ var dd=addDays(start,i); if(i===35&&monthOf(dd)!==m) break;
+    h+='<button class="'+(monthOf(dd)!==m?'out ':'')+(dd===t?'today ':'')+(dd===S.progDay?'sel ':'')+(actsOn(dd).length?'has':'')+'" onclick="pickCalDay(\''+dd+'\')">'+dparse(dd).getDate()+'</button>'; }
+  h+='</div><div class="two" style="margin-top:16px"><button class="btn ghost" style="margin:0" onclick="pickCalDay(today())">Bugün</button><button class="btn ghost" style="margin:0" onclick="closeSheet()">Kapat</button></div>';
+  box.innerHTML=h;
+  var g=document.getElementById('calgrid'), x0=0, y0=0;
+  g.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  g.addEventListener('touchend',function(e){var c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0; if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3) calNav(dx<0?1:-1)});
+}
+function calNav(n){ haptic(); S.calMonth=addMonths(S.calMonth,n); drawCal(); var g=document.getElementById('calgrid'); if(g){g.classList.add(n>0?'in-r':'in-l')} }
+function pickCalDay(dd){ closeSheet(); if(S.tab!=='program') go('program'); setTimeout(function(){ selectDay(dd); },S.tab==='program'?120:200); }
 function syncWrap(btn){return btn}
 
 function viewFood(){
