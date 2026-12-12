@@ -172,6 +172,8 @@ html,body{height:100%;overflow:hidden}
 .app.in-u{animation:inU .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes inR{from{opacity:.35;transform:translateX(26px)}to{opacity:1;transform:none}}
 @keyframes inL{from{opacity:.35;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes dayR{from{transform:translate3d(60px,0,0)}to{transform:none}}
+@keyframes dayL{from{transform:translate3d(-60px,0,0)}to{transform:none}}
 @keyframes inU{from{opacity:.3;transform:translateY(12px)}to{opacity:1;transform:none}}
 /* alt menü (sürüklenebilir) */
 .tabs{bottom:max(calc(env(safe-area-inset-bottom) - 10px),10px)}
@@ -267,9 +269,11 @@ html,body{height:100%;overflow:hidden}
 .daystrip button.has .dot{opacity:.55}
 .daypane{touch-action:pan-y}
 .daypane.drag{transition:none}
-.daypane:not(.drag){transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s}
-.daypane.in-r{animation:inR .28s cubic-bezier(.2,.8,.2,1)}
-.daypane.in-l{animation:inL .28s cubic-bezier(.2,.8,.2,1)}
+.daypane:not(.drag){transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.daypane{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.daypane.in-r{animation:dayR .3s cubic-bezier(.2,.8,.2,1)}
+.daypane.in-l{animation:dayL .3s cubic-bezier(.2,.8,.2,1)}
+.daypane .tile{transform:translateZ(0)}
 .datenav .wk{display:inline-flex;align-items:center;justify-content:center;padding:6px 14px;border-radius:99px;background:var(--glass);border:1px solid var(--stroke);color:var(--text);min-width:0}
 /* küçük takvim */
 .calhead{display:flex;align-items:center;justify-content:space-between;margin:0 44px 14px 0}
@@ -522,12 +526,17 @@ function render(){
 // ---------- basma hissi ----------
 document.addEventListener('touchstart',function(){},{passive:true});
 var PRESS='.tile,.hero,.card.row,.notif,.btn,.circle,.pills button,.chips button,.avatar,.ck,.box,.x,.datenav button';
-var pressEl=null, pressT=0, pressX=0, pressY=0, lastPress=0;
-function unpress(){ if(!pressEl) return; var el=pressEl; pressEl=null; var wait=Math.max(0,110-(Date.now()-pressT)); setTimeout(function(){el.classList.remove('pressing')},wait); }
-document.addEventListener('pointerdown',function(e){ var el=e.target.closest&&e.target.closest(PRESS); if(!el) return; unpress(); pressEl=el; pressT=Date.now(); pressX=e.clientX; pressY=e.clientY; el.classList.add('pressing'); },true);
-document.addEventListener('pointermove',function(e){ if(pressEl&&(Math.abs(e.clientX-pressX)>10||Math.abs(e.clientY-pressY)>10)) unpress(); },true);
-document.addEventListener('pointerup',function(){ if(pressEl) lastPress=Date.now(); unpress(); },true);
-document.addEventListener('pointercancel',unpress,true);
+var pressEl=null, pressT=0, pressX=0, pressY=0, lastPress=0, pressTimer=null, pressShown=false;
+// Parmak bir an hareketsiz kalırsa efekt başlar; kaydırma hareketinde hiç devreye girmez (titreme olmasın)
+function unpress(cancel){ clearTimeout(pressTimer); if(!pressEl) return; var el=pressEl; pressEl=null;
+  if(cancel||!pressShown){ el.classList.remove('pressing'); return; }
+  var wait=Math.max(0,120-(Date.now()-pressT)); setTimeout(function(){el.classList.remove('pressing')},wait); }
+document.addEventListener('pointerdown',function(e){ var el=e.target.closest&&e.target.closest(PRESS); if(!el) return; unpress(true); pressEl=el; pressX=e.clientX; pressY=e.clientY; pressShown=false;
+  pressTimer=setTimeout(function(){ if(pressEl===el){ el.classList.add('pressing'); pressShown=true; pressT=Date.now(); } },75); },true);
+document.addEventListener('pointermove',function(e){ if(pressEl&&(Math.abs(e.clientX-pressX)>8||Math.abs(e.clientY-pressY)>8)) unpress(true); },true);
+document.addEventListener('pointerup',function(){ if(!pressEl) return; lastPress=Date.now();
+  if(!pressShown){ clearTimeout(pressTimer); var el=pressEl; el.classList.add('pressing'); pressShown=true; pressT=Date.now(); } unpress(); },true);
+document.addEventListener('pointercancel',function(){unpress(true)},true);
 // ---------- sürüklenebilir alt menü ----------
 var TAB_W=58, TAB_G=9, TAB_P=7;
 function tabX(i){return TAB_P+i*(TAB_W+TAB_G)}
@@ -748,21 +757,28 @@ function setupProgram(){
     if(dd!==S.progDay) selectDay(dd,true); }
   strip.addEventListener('pointerup',up);
   strip.addEventListener('pointercancel',function(){ if(down){down=false;dragging=false;setStripIndex((dow(S.progDay)+6)%7,false)} });
-  // gün içeriği: sağa/sola kaydırınca önceki/sonraki gün
-  var x0=0,y0=0,lock=null,dx=0;
-  pane.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY;lock=null;dx=0},{passive:true});
-  pane.addEventListener('touchmove',function(e){
-    var t=e.touches[0], mx=t.clientX-x0, my=t.clientY-y0;
-    if(lock===null&&(Math.abs(mx)>10||Math.abs(my)>10)){ lock=Math.abs(mx)>Math.abs(my)*1.3?'x':'y'; if(lock==='x'){ pane.classList.add('drag'); if(window.unpress) unpress(); } }
-    if(lock!=='x') return; e.preventDefault(); dx=mx;
-    pane.style.transform='translateX('+(dx*0.85)+'px)'; pane.style.opacity=String(1-Math.min(.5,Math.abs(dx)/600));
-  },{passive:false});
-  pane.addEventListener('touchend',function(){
-    if(lock!=='x') return; pane.classList.remove('drag');
-    if(dx<-70) selectDay(addDays(S.progDay,1)); else if(dx>70) selectDay(addDays(S.progDay,-1));
-    else { pane.style.transform=''; pane.style.opacity=''; }
-  });
 }
+// Gün değiştirme kaydırması: Program sayfasının herhangi bir yerinde (günler şeridi hariç)
+(function(){
+  var sc=document.getElementById('scroller'), x0=0,y0=0,lock=null,dx=0,pane=null,on=false;
+  sc.addEventListener('touchstart',function(e){
+    on=false; if(S.tab!=='program'||document.getElementById('sheet').classList.contains('on')) return;
+    var t=e.target; if(t.closest&&t.closest('.daystrip,.datenav,.ptitle,input,select,textarea')) return;
+    pane=document.getElementById('daypane'); if(!pane) return;
+    on=true; var p=e.touches[0]; x0=p.clientX; y0=p.clientY; lock=null; dx=0;
+  },{passive:true});
+  sc.addEventListener('touchmove',function(e){
+    if(!on) return; var p=e.touches[0], mx=p.clientX-x0, my=p.clientY-y0;
+    if(lock===null&&(Math.abs(mx)>10||Math.abs(my)>10)){ lock=Math.abs(mx)>Math.abs(my)*1.2?'x':'y'; if(lock==='x'){ pane.classList.add('drag'); unpress(true); } }
+    if(lock!=='x') return; e.preventDefault(); dx=mx; pane.style.transform='translate3d('+(dx*0.85)+'px,0,0)';
+  },{passive:false});
+  function end(){
+    if(!on||lock!=='x'){on=false;return} on=false; pane.classList.remove('drag');
+    if(dx<-60) selectDay(addDays(S.progDay,1)); else if(dx>60) selectDay(addDays(S.progDay,-1));
+    else pane.style.transform='';
+  }
+  sc.addEventListener('touchend',end); sc.addEventListener('touchcancel',function(){ if(on&&pane){pane.classList.remove('drag');pane.style.transform=''} on=false; });
+})();
 // ---------- küçük takvim ----------
 function openCalendar(){ S.calMonth=monthOf(S.progDay); openSheet('<div id="calbox"></div>'); drawCal(); }
 function drawCal(){
