@@ -352,6 +352,85 @@ svg.mini{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.2;s
 .chips button small{opacity:.6;margin-left:4px;font-size:12px}
 .repeat{display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;border-radius:18px;background:rgba(204,243,58,.1);color:var(--lime);font-size:14px;font-weight:600;margin-bottom:14px;text-align:left}
 
+/* ===== Ana sayfa 2.0 ===== */
+.hpills{display:flex;gap:8px;margin:26px 0 16px}
+.hpills::-webkit-scrollbar{display:none}
+.hpills button{flex:1;min-width:0;padding:12px 4px;border-radius:99px;background:var(--glass);border:1px solid var(--stroke);color:var(--text);font:600 15px var(--round);transition:background .25s,color .25s,transform .15s}
+.hpills button.on{background:var(--lime);color:#111;border-color:transparent}
+.hpills button:active{transform:scale(.94)}
+.hslider{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px;scroll-padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.hslider::-webkit-scrollbar{display:none}
+.hslide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.hslide:last-child{margin-right:20px}
+.hcard{background:var(--lime);color:#111;border-radius:30px;padding:20px 22px 22px;min-height:198px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:transform .2s;position:relative;overflow:hidden}
+.hcard:active{transform:scale(.975)}
+.hcard::after{content:"";position:absolute;right:-60px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,0) 70%);pointer-events:none}
+.hc-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hc-k{font:600 17px var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-ic{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(17,17,17,.25);display:grid;place-items:center;flex:none}
+.hc-ic svg{width:16px;height:16px;stroke:#111;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hc-mid{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:18px}
+.hc-l{min-width:0}
+.hc-v{font:650 54px/1 var(--round);letter-spacing:-2px;white-space:nowrap}
+.hc-v small{font:600 17px var(--round);letter-spacing:0;margin-left:5px}
+.hc-s{font-size:14.5px;font-weight:600;margin-top:14px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-bars{display:flex;align-items:flex-end;gap:6px;height:96px;flex:none}
+.hc-bars .b{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;width:15px}
+.hc-bars .b i{display:block;width:100%;border-radius:6px;background:rgba(17,17,17,.24);min-height:6px}
+.hc-bars .b.hi i{background:#111}
+.hc-bars .b span{font-size:10.5px;font-weight:700;opacity:.55;line-height:1;white-space:nowrap}
+.hc-bars .b.hi span{opacity:1}
+.hc-ring{width:96px;height:96px;flex:none}
+.hc-bars.wide{gap:10px}.hc-bars.wide .b{width:30px}
+.hdots{display:flex;justify-content:center;gap:6px;margin:14px 0 6px;height:7px}
+.hdots i{width:7px;height:7px;border-radius:99px;background:var(--lime);opacity:.35;transition:width .25s,opacity .25s}
+.hdots i.on{width:22px;opacity:1}
+.hdetail.swap{animation:hswap .35s ease}
+@keyframes hswap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hsec{display:flex;align-items:baseline;justify-content:space-between;margin:20px 2px 12px}
+.hsec h2{font:600 20px var(--round);margin:0}
+.hsec button{color:var(--lime);font-size:14.5px;font-weight:600}
+.hrow{display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:24px;background:var(--glass);border:1px solid var(--stroke);margin-bottom:10px;cursor:pointer;transition:transform .15s,background .2s}
+.hrow:active{transform:scale(.98);background:var(--glass2)}
+.hr-ic{width:44px;height:44px;border-radius:50%;background:rgba(204,243,58,.1);display:grid;place-items:center;flex:none}
+.hr-ic svg{width:21px;height:21px;stroke:var(--lime);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hr-ic.bad{background:rgba(255,100,100,.12)}.hr-ic.bad svg{stroke:var(--red)}
+.hr-t{flex:1;min-width:0}
+.hr-k{font:600 16px var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr-s{font-size:13px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr-v{font:650 19px var(--round);white-space:nowrap;text-align:right}
+.hr-v small{font:500 12.5px var(--round);color:var(--muted);margin-left:3px}
+.hempty{color:var(--muted);font-size:14px;line-height:1.45;padding:16px 18px;border-radius:22px;background:var(--glass);margin-bottom:10px}
+/* yan menü: tüm ekran bulanıklaşır, sağ taraf biraz daha az */
+.drawer{position:fixed;inset:0;z-index:80;visibility:hidden}
+.drawer .dblur1,.drawer .dblur2,.drawer .dpanel{position:absolute;inset:0}
+.drawer .dblur1{-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);background:rgba(0,0,0,.30);opacity:0;transition:opacity .45s ease}
+.drawer .dblur2{-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4);
+  background:linear-gradient(90deg,rgba(12,13,16,.82) 0%,rgba(12,13,16,.6) 50%,rgba(12,13,16,.12) 100%);
+  -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 45%,rgba(0,0,0,.15) 100%);mask-image:linear-gradient(90deg,#000 0%,#000 45%,rgba(0,0,0,.15) 100%);
+  opacity:0;transition:opacity .45s ease}
+.drawer.open .dblur1,.drawer.open .dblur2{opacity:1}
+.drawer .dpanel{padding:calc(env(safe-area-inset-top) + 30px) 30px calc(env(safe-area-inset-bottom) + 28px);display:flex;flex-direction:column;overflow:hidden}
+.drawer .dpanel::before{content:"";position:absolute;left:-140px;top:-140px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(204,243,58,.20),rgba(204,243,58,0) 70%);pointer-events:none;opacity:0;transition:opacity .6s}
+.drawer .dpanel::after{content:"";position:absolute;left:-100px;bottom:-160px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(34,81,255,.26),rgba(34,81,255,0) 70%);pointer-events:none;opacity:0;transition:opacity .6s}
+.drawer.open .dpanel::before,.drawer.open .dpanel::after{opacity:1}
+.dhead,.dfoot{opacity:0;transform:translateX(-24px);transition:opacity .4s,transform .5s cubic-bezier(.22,1,.36,1)}
+.drawer.open .dhead,.drawer.open .dfoot{opacity:1;transform:none;transition-delay:.06s}
+.drawer.open .dfoot{transition-delay:.35s}
+.dhead{display:flex;align-items:center;gap:13px;position:relative}
+.dhead .dn{font:650 20px var(--round)}
+.dhead .dm{font-size:13px;color:var(--muted);margin-top:2px}
+.dnav{display:flex;flex-direction:column;gap:4px;margin-top:34px;position:relative}
+.dnav button{display:flex;align-items:center;gap:15px;padding:12px 10px 12px 4px;border-radius:18px;text-align:left;color:var(--text);opacity:0;transform:translateX(-36px);max-width:300px;transition:opacity .35s,transform .45s cubic-bezier(.22,1,.36,1),background .2s}
+.drawer.open .dnav button{opacity:1;transform:none;transition-delay:calc(var(--i) * 45ms + 100ms)}
+.drawer:not(.open) .dnav button,.drawer:not(.open) .dhead,.drawer:not(.open) .dfoot{transition-delay:0s;transition-duration:.2s}
+.dnav button:active{background:rgba(255,255,255,.07)}
+.dnav .di{width:46px;height:46px;border-radius:16px;background:rgba(255,255,255,.07);display:grid;place-items:center;flex:none}
+.dnav .di svg{width:22px;height:22px;stroke:var(--lime);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dnav .dl{font:600 21px var(--round);letter-spacing:-.2px;flex:1}
+.dnav .dbadge{min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--lime);color:#111;font-size:12.5px;font-weight:700;display:grid;place-items:center}
+.dfoot{margin-top:auto;font-size:13px;color:var(--faint);letter-spacing:.2px;position:relative}
+.dfoot b{color:var(--muted);font-weight:600}
 </style>
 </head>
 <body>
@@ -451,7 +530,7 @@ function call(fn){
 }
 
 // ================= Durum =================
-var S = {data:null,version:0,account:null,accounts:[],tab:'home',progDay:today(),nutDay:today(),taskMonth:monthOf(today()),taskSeg:'daily',dailyDay:today(),funKind:'movie',funStatus:'all',funYear:'all',funSort:'ratingHigh',imgApi:null,openGoal:null,lastSync:null};
+var S = {data:null,version:0,account:null,accounts:[],tab:'home',progDay:today(),nutDay:today(),taskMonth:monthOf(today()),taskSeg:'daily',homeCard:0,dailyDay:today(),funKind:'movie',funStatus:'all',funYear:'all',funSort:'ratingHigh',imgApi:null,openGoal:null,lastSync:null};
 var pending=[]; var saving=false; var saveTimer=null;
 function savedEmail(){try{return localStorage.getItem('mylife.email')||''}catch(e){return ''}}
 
@@ -589,6 +668,8 @@ function render(){
   if(S.tab==='tasks') setupPager();
   if(S.tab==='program') setupProgram();
   if(S.tab==='fun') loadPosters();
+  if(S.tab==='home') setupHome();
+  setupDrawerGesture();
 }
 
 
@@ -698,39 +779,268 @@ function sumTile(o){
   return '<button class="tile stat" onclick="'+o.go+'"><div class="tt"><div style="min-width:0"><div class="k">'+o.k+'</div><div class="s" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+o.s+'</div></div></div>'+
     '<div><div class="v">'+o.v+'</div>'+(o.bar!=null?'<div class="progress" style="margin-top:10px"><i style="width:'+pct(o.bar)+'%;background:'+(o.col||'var(--lime)')+'"></i></div>':'')+(o.foot?'<div class="foot" style="margin-top:8px">'+o.foot+'</div>':'')+'</div></button>';
 }
+// ================= Ana sayfa (2.0): menü düğmeleri + kaydırmalı kart + ayrıntılar =================
+var HCARDS=[['weight','Kilo'],['sport','Spor'],['goals','Hedefler'],['fun','Eğlence']];
+var DAYL=['P','S','Ç','P','C','C','P'];
+var HI={
+  down:'<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  up:'<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  cal:'<svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>',
+  flag:'<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  scale:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 9a5 5 0 0 1 8 0l-3 3"/></svg>',
+  dumb:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>',
+  steps:'<svg viewBox="0 0 24 24"><path d="M8 14c-1.7 0-3-1.8-3-4.5S6 4 8 4s2.5 2.8 2.5 5.5S9.7 14 8 14zM6 17.5c0-1 .9-1.5 2-1.5s2 .5 2 1.5S9 20 8 20s-2-1.5-2-2.5zM16 10c1.7 0 3 1.8 3 4.5S18 20 16 20s-2.5-2.8-2.5-5.5S14.3 10 16 10z"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  target:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+  list:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+  play:'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>',
+  heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/></svg>',
+  film:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>',
+  menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>'
+};
 function viewHome(){
-  var t=today(), d=S.data, name=(d.profile&&d.profile.name)||(S.account&&S.account.name)||'';
-  var acts=actsOn(t), done=acts.filter(function(a){return compOf(a.id,t)}).length, nid=nextActId(t);
-  var nx=nid?acts.filter(function(a){return a.id===nid})[0]:null;
+  var d=S.data, name=(d.profile&&d.profile.name)||(S.account&&S.account.name)||'';
+  var i=S.homeCard||0;
   var h='<div class="hello">'+avatar()+'<div class="grow"><div class="hi">'+greeting()+'</div><div class="nm">'+esc(name)+'</div></div><div class="acts">'+bellBtn()+gearBtn()+'</div></div>';
-  h+='<div class="headline">'+DAYS[dow(t)]+',<br><span class="muted">'+dparse(t).getDate()+' '+MONTHS[dparse(t).getMonth()]+'</span></div>';
-  // zaman dağılımı (tüm zamanlar)
-  h+=timeCard();
-  h+='<div class="grid">';
-  // kilo
-  var w=latestWeight(), pl=d.plan, wp=0; if(pl&&w&&pl.startKg!==pl.targetKg) wp=(pl.startKg-w.kg)/(pl.startKg-pl.targetKg);
-  h+=sumTile({go:"go('weight')",k:'Kilo',s:pl?'Hedef '+kg(pl.targetKg)+' kg':'Hedef yok',v:'%'+pct(wp),bar:wp,foot:pl&&w?'<b>'+kg(Math.max(0,w.kg-pl.targetKg))+'</b> kg kaldı':''});
-  // hedefler
-  var goals=d.goals.slice().sort(function(a,b){return goalProgress(a)===1?1:goalProgress(b)===1?-1:0}), g=goals[0];
-  h+=sumTile({go:"S.taskSeg='goals';go('tasks')",k:'Hedefler',s:g?esc(g.title):'Hedef yok',v:'%'+(g?pct(goalProgress(g)):0),bar:g?goalProgress(g):0,col:g?(palColor(g.colorIndex)||'#2251FF'):null,foot:g?(g.subgoals||[]).filter(function(x){return x.done}).length+' / '+(g.subgoals||[]).length+' alt hedef':''});
-  // spor
-  var wk=gymMinutes(weekStart(t),t), mo=gymMinutes(monthOf(t)+'-01',t);
-  h+=sumTile({go:"go('sport')",k:'Spor',s:'Bu hafta salonda',v:(wk.min?dur(wk.min):'0 dk'),foot:'<b>'+wk.count+'</b> antrenman'});
-  // kalori
-  var goal=calorieGoal(t), e=eaten(t);
-  h+=sumTile({go:"go('food')",k:'Kalori',s:goal?'Hedef '+goal+' kcal':'Hedef yok',v:e+'<small>kcal</small>',bar:goal?e/goal:0,col:goal&&e>goal?'var(--red)':null,foot:goal?(e<=goal?'<b>'+(goal-e)+'</b> kcal hakkın var':'<b>'+(e-goal)+'</b> kcal fazla'):''});
-  // görevler
-  var mt=d.tasks.filter(function(x){return x.month===monthOf(t)}), md=mt.filter(function(x){return x.done}).length;
-  h+=sumTile({go:"S.taskSeg='tasks';go('tasks')",k:'Görevler',s:MONTHS[dparse(t).getMonth()]+' ayı',v:'%'+(mt.length?pct(md/mt.length):0),bar:mt.length?md/mt.length:0,foot:'<b>'+md+'</b> / '+mt.length+' tamamlandı'});
-  // diyet serisi
-  var st=dietStreak();
-  h+=sumTile({go:"go('food')",k:'Diyet serisi',s:d.dietDays.indexOf(t)>=0?'Bugün uydun ✓':'Bugün işaretlenmedi',v:st+'<small>gün</small>',foot:'Toplam <b>'+d.dietDays.length+'</b> gün'});
-  // eğlence
-  h+=funTile();
-  h+='</div>';
+  h+='<div class="hpills" id="hpills">'+HCARDS.map(function(c,k){return '<button class="'+(k===i?'on':'')+'" onclick="homeCardTo('+k+')">'+c[1]+'</button>'}).join('')+'</div>';
+  h+='<div class="hslider" id="hslider">'+HCARDS.map(function(c,k){return '<div class="hslide"><div class="hcard" onclick="homeOpen(\''+c[0]+'\')">'+heroOf(c[0])+'</div></div>'}).join('')+'</div>';
+  h+='<div class="hdots" id="hdots">'+HCARDS.map(function(c,k){return '<i class="'+(k===i?'on':'')+'"></i>'}).join('')+'</div>';
+  h+='<div class="hdetail" id="hdetail">'+detailOf(HCARDS[i][0])+'</div>';
   return h;
 }
+function homeOpen(k){
+  if(k==='goals'){S.taskSeg='goals';go('tasks')} else go(k);
+}
+function homeCardTo(k){
+  var sl=document.getElementById('hslider'); if(!sl) return;
+  haptic(); var w=slideW(); homeSetIndex(k,true);
+  sl.scrollTo({left:k*w,behavior:'smooth'});
+}
+function slideW(){var s=document.querySelector('.hslide');return s?s.offsetWidth+20:1}
+function homeSetIndex(k,fromTap){
+  if(k===S.homeCard&&!fromTap) return;
+  var changed=k!==S.homeCard; S.homeCard=k;
+  [].forEach.call(document.querySelectorAll('#hpills button'),function(b,x){b.classList.toggle('on',x===k)});
+  [].forEach.call(document.querySelectorAll('#hdots i'),function(b,x){b.classList.toggle('on',x===k)});
+  if(changed){
+    var det=document.getElementById('hdetail');
+    if(det){ det.innerHTML=detailOf(HCARDS[k][0]); det.classList.remove('swap'); void det.offsetWidth; det.classList.add('swap'); }
+    if(!fromTap) haptic();
+  }
+}
+function setupHome(){
+  var sl=document.getElementById('hslider'); if(!sl) return;
+  sl.scrollLeft=(S.homeCard||0)*slideW();
+  var t=null;
+  sl.addEventListener('scroll',function(){
+    var w=slideW(), f=sl.scrollLeft/w, k=Math.max(0,Math.min(HCARDS.length-1,Math.round(f)));
+    // noktalar parmağı takip etsin
+    [].forEach.call(document.querySelectorAll('#hdots i'),function(b,x){var a=Math.max(0,1-Math.abs(f-x));b.style.width=(7+15*a)+'px';b.style.opacity=.35+.65*a});
+    clearTimeout(t); t=setTimeout(function(){homeSetIndex(k)},60);
+  },{passive:true});
+}
 
+// ---------- büyük kartlar ----------
+function sortedWeights(){return S.data.weights.slice().sort(function(a,b){return a.day<b.day?-1:a.day>b.day?1:0})}
+function weightOn(day){var w=sortedWeights().filter(function(x){return x.day<=day});return w.length?w[w.length-1]:null}
+function heroShell(o){
+  return '<div class="hc-top"><div class="hc-k">'+o.k+'</div><span class="hc-ic">'+ARROW+'</span></div>'+
+    '<div class="hc-mid"><div class="hc-l"><div class="hc-v">'+o.v+'</div><div class="hc-s">'+o.s+'</div></div>'+(o.viz||'')+'</div>';
+}
+function barsViz(vals,labels,hi){
+  var mx=Math.max.apply(null,vals.concat([0.0001]));
+  return '<div class="hc-bars">'+vals.map(function(v,i){var hgt=v>0?Math.max(12,v/mx*100):6;
+    return '<div class="b'+(i===hi?' hi':'')+'"><i style="height:'+hgt+'%"></i><span>'+labels[i]+'</span></div>'}).join('')+'</div>';
+}
+function ringViz(p){
+  var R=34, C=2*Math.PI*R;
+  return '<svg class="hc-ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="'+R+'" fill="none" stroke="rgba(17,17,17,.14)" stroke-width="10"/><circle cx="42" cy="42" r="'+R+'" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(Math.max(.001,p)*C).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 42 42)"/></svg>';
+}
+function heroOf(k){
+  var d=S.data, t=today();
+  if(k==='weight'){
+    var ws=sortedWeights(), w=ws[ws.length-1], pl=d.plan;
+    if(!w) return heroShell({k:'Kilo',v:'—',s:'Henüz ölçüm yok'});
+    var last=ws.slice(-6), mn=Math.min.apply(null,last.map(function(x){return x.kg})), mxv=Math.max.apply(null,last.map(function(x){return x.kg}));
+    var vals=last.map(function(x){return (x.kg-mn)+(mxv-mn||1)*0.35});
+    var s=pl?kg(Math.max(0,w.kg-pl.targetKg))+' kg kaldı · hedef '+kg(pl.targetKg):longDate(w.day);
+    return heroShell({k:'Güncel kilo',v:kg(w.kg)+'<small>kg</small>',s:s,viz:barsViz(vals,last.map(function(x){return dparse(x.day).getDate()}),last.length-1)});
+  }
+  if(k==='sport'){
+    var ws0=weekStart(t), wk=gymMinutes(ws0,t), vals2=[], lab=[];
+    for(var i=0;i<7;i++){var dd=addDays(ws0,i); vals2.push(dd<=t?gymMinutes(dd,dd).min:0); lab.push(DAYL[i])}
+    return heroShell({k:'Bu hafta salonda',v:wk.min>=60?(Math.round(wk.min/6)/10).toLocaleString('tr-TR')+'<small>saat</small>':wk.min+'<small>dk</small>',s:wk.count+' antrenman',viz:barsViz(vals2,lab,(dow(t)+6)%7)});
+  }
+  if(k==='goals'){
+    var g=topGoal();
+    if(!g) return heroShell({k:'Hedefler',v:'—',s:'Henüz hedef yok'});
+    var p=goalProgress(g), subs=g.subgoals||[];
+    return heroShell({k:esc(g.title),v:'%'+pct(p),s:subs.filter(function(x){return x.done}).length+' / '+subs.length+' alt hedef',viz:ringViz(p)});
+  }
+  if(k==='fun'){
+    var y=new Date().getFullYear(), all=d.media||[], doneY=all.filter(function(m){return m.status==='done'&&mediaYear(m)===y});
+    var vals3=MEDIA_KINDS.map(function(x){return doneY.filter(function(m){return (m.kind||'movie')===x[0]}).length});
+    var best=vals3.indexOf(Math.max.apply(null,vals3));
+    return heroShell({k:y+' yılında',v:doneY.length+'<small>bitti</small>',s:all.filter(function(m){return m.status==='inProgress'}).length+' devam ediyor',viz:barsViz(vals3,['Film','Dizi','Oyun','Kitap'],doneY.length?best:-1).replace('hc-bars','hc-bars wide')});
+  }
+  return '';
+}
+function topGoal(){
+  var gs=S.data.goals.slice().sort(function(a,b){var A=goalProgress(a)===1,B=goalProgress(b)===1;if(A!==B)return A?1:-1;return (a.dueDay||'9999')<(b.dueDay||'9999')?-1:1});
+  return gs[0]||null;
+}
+
+// ---------- ayrıntı satırları ----------
+function hrow(o){
+  return '<div class="hrow" onclick="'+o.go+'"><span class="hr-ic'+(o.tone?' '+o.tone:'')+'">'+o.ic+'</span><div class="hr-t"><div class="hr-k">'+o.k+'</div><div class="hr-s">'+o.s+'</div></div>'+
+    (o.v!=null?'<div class="hr-v">'+o.v+(o.vs?'<small>'+o.vs+'</small>':'')+'</div>':'')+'</div>';
+}
+function hsec(title,link,go){return '<div class="hsec"><h2>'+title+'</h2>'+(link?'<button onclick="'+go+'">'+link+'</button>':'')+'</div>'}
+function signedKg(x){return (x>0?'+':x<0?'−':'')+kg(Math.abs(x))}
+function detailOf(k){
+  var d=S.data, t=today(), h='';
+  if(k==='weight'){
+    var g="go('weight')", ws=sortedWeights(), w=ws[ws.length-1], pl=d.plan;
+    h+=hsec('Kilo ilerlemesi','Tümü',g);
+    if(!w) return h+'<div class="hempty">Kilo sayfasından ilk ölçümünü ekleyince ilerlemen burada görünecek.</div>';
+    // haftalık değişim
+    var ref=weightOn(addDays(w.day,-7))||ws[0], ch=w.kg-ref.kg, span=daysBetween(ref.day,w.day);
+    h+=hrow({go:g,ic:ch<=0?HI.down:HI.up,tone:ch<0?'good':ch>0?'bad':'',k:'Haftalık değişim',s:span>=7?'Son 7 gün':span>0?'Son '+span+' gün':'Tek ölçüm var',v:signedKg(ch),vs:'kg'});
+    if(pl&&pl.startKg!==pl.targetKg){
+      var total=pl.startKg-pl.targetKg;
+      var ms=weightOn(addDays(monthOf(t)+'-01',-1))||ws.filter(function(x){return x.day>=monthOf(t)+'-01'})[0]||w;
+      var mp=(ms.kg-w.kg)/total;
+      h+=hrow({go:g,ic:HI.cal,k:'Bu ay',s:mp>0?'Hedefinin %'+Math.round(mp*100)+"'ını tamamladın":mp<0?'Bu ay hedeften uzaklaştın':'Bu ay henüz değişim yok',v:'%'+Math.round(mp*100)});
+      var lost=pl.startKg-w.kg;
+      h+=hrow({go:g,ic:HI.flag,tone:lost>0?'good':'',k:'Toplam',s:kg(pl.startKg)+' kg ile başladın · %'+pct(lost/total)+' tamam',v:(lost>=0?'−':'+')+kg(Math.abs(lost)),vs:'kg'});
+    }
+    // bu hafta / önceki haftalar
+    var cmp=weekCompare(ws,t);
+    h+=hrow({go:g,ic:HI.bolt,k:'Bu hafta',s:cmp.text,v:cmp.v!=null?signedKg(cmp.v):null,vs:cmp.v!=null?'kg':''});
+    if(pl&&ws.length>1){
+      var days=Math.max(1,daysBetween(ws[0].day,w.day)), rate=(ws[0].kg-w.kg)/days*7, left=w.kg-pl.targetKg;
+      if(left<=0) h+=hrow({go:g,ic:HI.target,tone:'good',k:'Hedef',s:'Hedef kilona ulaştın 🎉',v:null});
+      else if(rate>0.05){ var wk=Math.ceil(left/rate), end=addDays(t,wk*7);
+        h+=hrow({go:g,ic:HI.target,k:'Tahmini hedef tarihi',s:'Haftada ortalama '+kg(rate)+' kg ile',v:MONTHS[dparse(end).getMonth()].slice(0,3)+' '+dparse(end).getFullYear()}); }
+      else h+=hrow({go:g,ic:HI.target,k:'Tahmini hedef tarihi',s:'Kilo düşüşü başlayınca hesaplanacak',v:'—'});
+    }
+    return h;
+  }
+  if(k==='sport'){
+    var gs="go('sport')", ws0=weekStart(t), wk2=gymMinutes(ws0,t), lw=gymMinutes(addDays(ws0,-7),addDays(t,-7)), mo=gymMinutes(monthOf(t)+'-01',t);
+    var rs=d.routines||[];
+    h+=hsec('Spor programım','Tümü',gs);
+    if(!rs.length) h+='<div class="hempty">Henüz antrenman programı yok. Programları Mac uygulamasındaki Spor bölümünden ekleyebilirsin.</div>';
+    rs.slice(0,3).forEach(function(r){var ex=r.exercises||[], dn=sportDone(r.id).filter(function(id){return ex.some(function(e){return e.id===id})}).length;
+      h+=hrow({go:"S.routine='"+r.id+"';go('sport')",ic:HI.dumb,k:esc(r.name||'Program'),s:ex.length+' hareket'+(r.note?' · '+esc(r.note):''),v:ex.length?dn+'/'+ex.length:null,vs:ex.length?'bugün':''})});
+    h+=hsec('Spor istatistikleri','Spor',gs);
+    h+=hrow({go:gs,ic:HI.steps,k:'Adım hedefi',s:'1,5 milyon adım · 5 ay · bağlanmadı',v:'%0'});
+    var diff=wk2.min-lw.min;
+    h+=hrow({go:gs,ic:diff>=0?HI.up:HI.down,tone:diff>0?'good':diff<0?'bad':'',k:'Haftalık fark',s:'Geçen hafta bu zamana kadar '+(lw.min?dur(lw.min):'0 dk'),v:(diff>0?'+':diff<0?'−':'')+dur(Math.abs(diff))});
+    h+=hrow({go:gs,ic:HI.clock,k:'Bu ay salonda',s:mo.count+' antrenman',v:mo.min?dur(mo.min):'0 dk'});
+    return h;
+  }
+  if(k==='goals'){
+    var gg="S.taskSeg='goals';go('tasks')";
+    h+=hsec('Hedeflerim','Tümü',gg);
+    var gs2=d.goals.slice().sort(function(a,b){var A=goalProgress(a)===1,B=goalProgress(b)===1;if(A!==B)return A?1:-1;return (a.dueDay||'9999')<(b.dueDay||'9999')?-1:1});
+    if(!gs2.length) return h+'<div class="hempty">Görevler › Hedefler bölümünden ilk hedefini ekle.</div>';
+    var top=gs2[0], nextSub=(top.subgoals||[]).filter(function(x){return !x.done})[0];
+    if(nextSub) h+=hrow({go:"S.taskSeg='goals';S.openGoal='"+top.id+"';go('tasks')",ic:HI.flag,tone:'good',k:'Sıradaki adım',s:esc(nextSub.title),v:null});
+    if(top.dueDay&&goalProgress(top)<1){ var left=daysBetween(t,top.dueDay); h+=hrow({go:gg,ic:HI.cal,k:'Kalan süre',s:esc(top.title)+' · '+longDate(top.dueDay),v:left>=0?left:'Geçti',vs:left>=0?'gün':''}); }
+    gs2.forEach(function(x){var subs=x.subgoals||[];
+      h+=hrow({go:"S.taskSeg='goals';S.openGoal='"+x.id+"';go('tasks')",ic:HI.target,k:esc(x.title),s:subs.filter(function(z){return z.done}).length+' / '+subs.length+' alt hedef',v:'%'+pct(goalProgress(x))})});
+    var mt=d.tasks.filter(function(x){return x.month===monthOf(t)}), md=mt.filter(function(x){return x.done}).length;
+    if(mt.length) h+=hrow({go:"S.taskSeg='tasks';go('tasks')",ic:HI.list,k:MONTHS[dparse(t).getMonth()]+' görevleri',s:md+' / '+mt.length+' tamamlandı',v:'%'+pct(md/mt.length)});
+    return h;
+  }
+  if(k==='fun'){
+    var gf="go('fun')", all=d.media||[];
+    h+=hsec('Eğlence','Tümü',gf);
+    if(!all.length) return h+'<div class="hempty">Film, dizi, oyun ve kitaplarını Eğlence bölümünden ekleyebilirsin.</div>';
+    all.filter(function(m){return m.status==='inProgress'}).slice(0,3).forEach(function(m){
+      h+=hrow({go:"S.funKind='"+(m.kind||'movie')+"';go('fun')",ic:HI.play,k:esc(m.title),s:kindName(m.kind||'movie',2)+' · '+(mediaProgressText(m)||statusLabel(m.kind,'inProgress')),v:mediaProgress(m)!=null?'%'+Math.round(mediaProgress(m)*100):null})});
+    var fin=all.filter(function(m){return m.status==='done'&&m.finishedDay}).sort(function(a,b){return a.finishedDay<b.finishedDay?1:-1})[0];
+    if(fin) h+=hrow({go:"S.funKind='"+(fin.kind||'movie')+"';go('fun')",ic:HI.film,k:'Son bitirilen',s:esc(fin.title)+' · '+longDate(fin.finishedDay),v:fin.rating!=null?'★ '+rateText(fin.rating):null});
+    var st=mediaStats(all);
+    if(st.avg!=null) h+=hrow({go:gf,ic:HI.star,k:'Ortalama puan',s:all.filter(function(m){return m.rating!=null}).length+' puanlı kayıt',v:rateText(st.avg),vs:'/10'});
+    var fav=all.filter(function(m){return m.favorite}).sort(function(a,b){return (a.favoriteRank||99)-(b.favoriteRank||99)})[0];
+    if(fav) h+=hrow({go:"S.funKind='"+(fav.kind||'movie')+"';go('fun')",ic:HI.heart,tone:'good',k:'Bir numaralı favorin',s:esc(fav.title)+' · '+kindName(fav.kind||'movie',2),v:null});
+    if(st.genres.length) h+=hrow({go:gf,ic:HI.list,k:'En çok sevdiğin tür',s:st.genres.slice(0,3).map(function(x){return esc(x[0])}).join(', '),v:st.genres[0][1],vs:'kayıt'});
+    return h;
+  }
+  return h;
+}
+// Bu haftaki değişimi önceki haftaların ortalamasıyla karşılaştır
+function weekCompare(ws,t){
+  if(ws.length<2) return {text:'Karşılaştırma için daha fazla ölçüm gerekiyor',v:null};
+  var w0=weekStart(t), endW=weightOn(t), startW=weightOn(addDays(w0,-1))||ws.filter(function(x){return x.day>=w0})[0];
+  if(!startW||!endW||startW===endW) return {text:'Bu hafta henüz yeni ölçüm yok',v:null};
+  var cur=endW.kg-startW.kg, changes=[];
+  for(var i=1;i<=8;i++){ var a=weightOn(addDays(w0,-7*i-1)), b=weightOn(addDays(w0,-7*(i-1)-1)); if(a&&b&&a!==b) changes.push(b.kg-a.kg) }
+  if(!changes.length) return {text:cur<0?'İlk haftanda '+kg(-cur)+' kg verdin':cur>0?'Bu hafta '+kg(cur)+' kg aldın':'Bu hafta değişim yok',v:cur};
+  var avg=changes.reduce(function(s,x){return s+x},0)/changes.length;
+  var text=cur<avg-0.05?'Önceki haftalara göre daha çok verdin':cur>avg+0.05?'Önceki haftalara göre daha az verdin':'Önceki haftalarla aynı tempodasın';
+  return {text:text,v:cur};
+}
+
+// ================= Yan menü (ana sayfada sağa kaydırınca) =================
+var DRAWER_ITEMS=[
+  ['sport','Spor',"go('sport')",HI.dumb],
+  ['fun','Eğlence',"go('fun')",HI.film],
+  ['goals','Hedefler',"S.taskSeg='goals';go('tasks')",HI.target],
+  ['daily','Günlük plan',"S.taskSeg='daily';go('tasks')",HI.list],
+  ['notifs','Bildirimler',"go('notifs')",'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg>'],
+  ['settings','Ayarlar',"openSettings()",null]
+];
+function drawerEl(){
+  var el=document.getElementById('drawer'); if(el) return el;
+  el=document.createElement('div'); el.id='drawer'; el.className='drawer';
+  el.innerHTML='<div class="dblur1"></div><div class="dblur2"></div><div class="dpanel" id="dpanel"></div>';
+  document.body.appendChild(el);
+  // açıkken sola kaydır → ana sayfaya dön; boş yere dokun → kapat
+  var sx=0,sy=0,lock=null;
+  el.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;lock=null},{passive:true});
+  el.addEventListener('touchmove',function(e){var t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(lock===null&&(Math.abs(dx)>10||Math.abs(dy)>10)) lock=Math.abs(dx)>Math.abs(dy)?'x':'y';
+    if(lock==='x'){ e.preventDefault(); if(dx<-50){ lock='done'; closeDrawer(); } } },{passive:false});
+  el.addEventListener('click',function(e){ if(!e.target.closest('.dnav button,.dhead')) closeDrawer(); });
+  return el;
+}
+function drawerHtml(){
+  var d=S.data, name=(d.profile&&d.profile.name)||(S.account&&S.account.name)||'';
+  return '<div class="dhead">'+avatar()+'<div><div class="dn">'+esc(name)+'</div><div class="dm">my life</div></div></div>'+
+    '<nav class="dnav">'+DRAWER_ITEMS.map(function(x,i){var ic=x[3]||ICON.gear, n=x[0]==='notifs'?notifications().length:0;
+      return '<button style="--i:'+i+'" onclick="event.stopPropagation();closeDrawer(true);setTimeout(function(){'+x[2].replace(/"/g,'&quot;')+'},180)"><span class="di">'+ic+'</span><span class="dl">'+x[1]+'</span>'+(n?'<span class="dbadge">'+n+'</span>':'')+'</button>'}).join('')+'</nav>'+
+    '<div class="dfoot">Designed by <b>furkanrasgeldi</b></div>';
+}
+function openDrawer(){
+  var el=drawerEl(); if(el.classList.contains('open')) return;
+  document.getElementById('dpanel').innerHTML=drawerHtml(); haptic();
+  el.style.visibility='visible'; void el.offsetWidth; el.classList.add('open');
+}
+function closeDrawer(quick){
+  var el=document.getElementById('drawer'); if(!el||!el.classList.contains('open')) return;
+  el.classList.remove('open');
+  setTimeout(function(){ if(!el.classList.contains('open')) el.style.visibility='hidden' },quick?200:420);
+}
+// Ana sayfada (kart ve menü düğmeleri dışında) sağa kaydırma → menü parmağı takip ederek açılır
+function setupDrawerGesture(){
+  var sc=scroller(); if(sc.__drawer) return; sc.__drawer=true;
+  var sx=0,sy=0,lock=null,active=false;
+  sc.addEventListener('touchstart',function(e){
+    active=S.tab==='home'&&!e.target.closest('.hslider,.hpills')&&!document.querySelector('.sheet.open');
+    if(!active) return; var t=e.touches[0]; sx=t.clientX; sy=t.clientY; lock=null;
+  },{passive:true});
+  sc.addEventListener('touchmove',function(e){
+    if(!active) return; var t=e.touches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+    if(lock===null&&(Math.abs(dx)>10||Math.abs(dy)>10)) lock=(dx>0&&Math.abs(dx)>Math.abs(dy)*1.3)?'x':'y';
+    if(lock!=='x') return; e.preventDefault();
+    if(dx>60){ lock='done'; openDrawer(); }
+  },{passive:false});
+}
 
 // ================= 1.9: Günlük görevler, hatırlatmalar, akıllı planlama =================
 function daysInMonth(m){var d=dparse(m+'-01');return new Date(d.getFullYear(),d.getMonth()+1,0).getDate()}
