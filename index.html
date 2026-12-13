@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-title" content="my life">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <title>my life</title>
 <style>
@@ -642,6 +643,7 @@ function load(silent){
     // bekleyen (henüz kaydedilmemiş) değişiklikler varsa yeni verinin üzerine yeniden uygula
     pending.forEach(function(op){op(S.data)});
     S.lastSync=new Date(); setSync(pending.length?'busy':'ok'); if(!S.loadedOnce){S.anim='in-u';S.loadedOnce=true} render(); hideSplash();
+    if(!S.pushInit){S.pushInit=true;pushInit();pushNavFromHash()}
     if(pending.length) scheduleSave(0);
   }).catch(function(e){
     setSync('err'); hideSplash();
@@ -1821,13 +1823,13 @@ function viewSettings(){
     srow({go:'openEmailSheet()',k:'E-posta',s:esc(S.account.email)})+srow({go:'openPasswordSheet()',k:'Şifre',s:'Mac uygulamasına girişte kullanılan şifre'})+
     (S.accounts.length>1?srow({go:'openAccountSwitch()',k:'Kullanıcı değiştir',s:S.accounts.length+' profil'}):'')+'</div>';
   h+='<div class="sechead"><h2>Bildirimler</h2></div><div class="card list">'+
-    srow({go:"setNotif('enabled',"+!np.enabled+")",k:'Bildirimler',s:np.enabled?'Telefondaki liste ve Mac bildirimleri açık':'Tüm bildirimler kapalı',sw:np.enabled})+
+    srow({go:"setNotif('enabled',"+!np.enabled+")",k:'Bildirimler',s:np.enabled?'Uygulama, Mac ve iPhone bildirimleri açık':'Tüm bildirimler kapalı',sw:np.enabled})+(np.enabled?pushRow():'')+
     (np.enabled?srow({go:"setNotif('morningSummary',"+!np.morningSummary+")",k:'Sabah özeti',sw:np.morningSummary})+
       srow({go:"setNotif('dietReminder',"+!np.dietReminder+")",k:'Diyet hatırlatması',sw:np.dietReminder})+
       srow({go:"setNotif('weighInReminder',"+!np.weighInReminder+")",k:'Tartılma hatırlatması',sw:np.weighInReminder}):'')+'</div>';
   h+='<div class="sechead"><h2>Eşitleme</h2></div><div class="card small muted">Veriler doğrudan Google Drive\'daki <b>my life</b> klasöründen okunup yazılır; Mac uygulaması değişiklikleri birkaç saniye içinde görür. '+(S.lastSync?'Son eşitleme: '+pad(S.lastSync.getHours())+'.'+pad(S.lastSync.getMinutes()):'')+(pending.length?'<br>Kaydedilmeyi bekleyen '+pending.length+' değişiklik var.':'')+'</div>'+
     '<button class="btn" onclick="load()">Şimdi eşitle</button>'+(CFG?'<button class="btn ghost" onclick="showLinkSheet()">Başka cihaz ekle</button><button class="btn danger" onclick="resetDevice()">Bu cihazın bağlantısını kaldır</button>':'')+
-    '<div class="small muted" style="text-align:center;margin-top:14px">my life telefon · web 2.1</div>';
+    '<div class="small muted" style="text-align:center;margin-top:14px">my life telefon · web 2.3</div>';
   return h;
 }
 function openSettings(){ go('settings') }
@@ -2009,13 +2011,13 @@ function notifications(){
   acts.forEach(function(a){
     if(compOf(a.id,t)) return;
     var st=a.startMinute, en=a.startMinute+a.durationMinutes, key=t+'|act-'+a.id+'|'+t;
-    if(st>n&&st-n<=90) out.push({id:key,ic:'⏰',t:a.title+' yaklaşıyor',m:hm(st)+'\'de başlıyor'+(st-n<=60?' — '+(st-n)+' dakika kaldı.':'.'),go:'program'});
-    else if(st<=n&&en>n) out.push({id:key,ic:'▶️',t:a.title+' şu an',m:hm(en%1440)+'\'e kadar sürecek. Bitince tamamlandı olarak işaretle.',go:'program'});
-    else if(en<=n) out.push({id:key,ic:'✅',t:a.title+' bitti — işaretlemeyi unuttun',m:hm(st)+'–'+hm(en%1440)+' arasındaydı. Yaptıysan tamamlandı olarak işaretle.',go:'program',act:a.id});
+    if(st>n&&st-n<=90) out.push({id:key,as:'soon',left:st-n,ic:'⏰',t:a.title+' yaklaşıyor',m:hm(st)+'\'de başlıyor'+(st-n<=60?' — '+(st-n)+' dakika kaldı.':'.'),go:'program'});
+    else if(st<=n&&en>n) out.push({id:key,as:'now',ic:'▶️',t:a.title+' şu an',m:hm(en%1440)+'\'e kadar sürecek. Bitince tamamlandı olarak işaretle.',go:'program'});
+    else if(en<=n) out.push({id:key,as:'end',ic:'✅',t:a.title+' bitti — işaretlemeyi unuttun',m:hm(st)+'–'+hm(en%1440)+' arasındaydı. Yaptıysan tamamlandı olarak işaretle.',go:'program',act:a.id});
   });
   remsOn(t).forEach(function(r){ if(remDone(r,t)) return; if(r.minute!=null&&r.minute-n>60) return;
     var when=r.minute!=null?(r.minute<=n?'Zamanı geldi ('+hm(r.minute)+')':'Saat '+hm(r.minute)):'Bugün';
-    out.push({id:t+'|rem-'+r.id,ic:'🔔',t:r.title,m:when+(r.note?' · '+r.note:''),go:'tasks',seg:'daily',rem:r.id}); });
+    out.push({id:t+'|rem-'+r.id,due:r.minute==null||r.minute<=n,timed:r.minute!=null,ic:'🔔',t:r.title,m:when+(r.note?' · '+r.note:''),go:'tasks',seg:'daily',rem:r.id}); });
   var pl=plannedOn(t).filter(function(x){return !x.done});
   if(pl.length) out.push({id:t+'|planned',ic:'✨',t:(function(){var c=pl.filter(function(x){return isCarried(x,t)}).length;return c?'Bugün '+pl.length+' görev seni bekliyor · '+c+' tanesi önceki günlerden':'Bugün için planlanan '+pl.length+' görev'})(),m:pl.slice(0,3).map(function(x){return x.title}).join(', ')+(pl.length>3?' ve '+(pl.length-3)+' görev daha':''),go:'tasks',seg:'daily'});
   d.tasks.forEach(function(x){ if(!x.done&&x.dueDay&&x.dueDay<=addDays(t,1)) out.push({id:t+'|task-'+x.id,ic:x.dueDay<t?'⚠️':'📌',t:x.title,m:x.dueDay<t?'Son tarihi geçti ('+longDate(x.dueDay)+').':x.dueDay===t?'Bugün son gün.':'Yarın son gün.',go:'tasks',seg:'tasks'}) });
@@ -2117,6 +2119,91 @@ function openShortcutHelp(){
     '</ol><div class="small muted" style="margin:10px 4px">Sayı Sağlık uygulamasındakinden farklı çıkarsa (ör. Apple Watch ile çift sayım) 2. adımdaki Gruplama’nın <b>Gün</b> olduğundan emin ol. Anahtar verilerine erişim sağlar; kimseyle paylaşma.</div>'+
     '<button class="btn ghost" onclick="copyText(\''+esc(body).replace(/'/g,"\\'")+'\',\'Örnek gövde\')">Örnek JSON gövdesini kopyala</button>';
   openSheet(h);
+}
+
+// ================= 2.3: Telefon bildirimleri (Web Push) =================
+var PUSH={reg:null,sub:null,ready:false};
+function pushSupported(){ return 'serviceWorker' in navigator && 'PushManager' in window && typeof Notification!=='undefined' }
+function isStandalone(){ return navigator.standalone===true || !!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches) }
+function b64uBytes(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; var b=atob(s), o=new Uint8Array(b.length); for(var i=0;i<b.length;i++) o[i]=b.charCodeAt(i); return o }
+function pushInit(){
+  if(window.MOCK||!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.addEventListener('message',function(e){ if(e.data&&e.data.type==='go') pushNav(e.data.target) });
+  navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready }).then(function(reg){
+    PUSH.reg=reg; return reg.pushManager?reg.pushManager.getSubscription():null;
+  }).then(function(sub){
+    PUSH.sub=sub||null; PUSH.ready=true;
+    if(sub){ pushSendCfg(); api({op:'pushSub',email:S.account.email,sub:sub.toJSON()}).catch(function(){}) }
+    if(S.tab==='settings') render();
+  }).catch(function(){ PUSH.ready=true });
+}
+function pushSendCfg(){
+  if(!PUSH.reg||!CFG||!S.account) return;
+  var sw=PUSH.reg.active||PUSH.reg.waiting||PUSH.reg.installing;
+  if(sw) sw.postMessage({type:'cfg',cfg:{a:CFG.a,k:CFG.k,email:S.account.email}});
+}
+function pushNav(target){
+  var p=String(target||'home').split(':'); if(p[1]) S.taskSeg=p[1];
+  closeSheet&&closeSheet(); go(p[0]||'home');
+}
+function pushNavFromHash(){
+  var m=/(?:^#|&)n=([^&]+)/.exec(location.hash||''); if(!m) return;
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  pushNav(decodeURIComponent(m[1]));
+}
+function pushRow(){
+  var o={k:'Telefon bildirimleri',go:'openPushHelp()'};
+  if(!isStandalone()) o.s='Ana ekrandaki my life ikonundan açınca kullanılabilir';
+  else if(!pushSupported()) o.s='Bu iPhone\'da kullanılamıyor (iOS 16.4 ya da üstü gerekir)';
+  else if(Notification.permission==='denied') o.s='İzin kapalı · iPhone Ayarlar › Bildirimler › my life';
+  else if(PUSH.sub){ o.s='Açık · kilit ekranına bildirim gelir'; o.sw=true; o.go='openPushSheet()'; }
+  else { o.s='Hatırlatma, aktivite, görev ve diyet bildirimleri kilit ekranına gelsin'; o.sw=false; o.go='enablePush()'; }
+  return srow(o);
+}
+function enablePush(){
+  if(!isStandalone()||!pushSupported()){ openPushHelp(); return }
+  haptic();
+  var perm=Notification.requestPermission();   // iPhone'da izin penceresi dokunmanın içinde istenmeli
+  Promise.resolve(perm).then(function(p){
+    if(p!=='granted'){ var e=new Error('İzin verilmedi'); e.code='perm'; throw e }
+    toast('Bildirimler açılıyor…');
+    return Promise.all([navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}), api({op:'pushKey'})]);
+  }).then(function(r){
+    PUSH.reg=r[0];
+    return r[0].pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(r[1].key)});
+  }).then(function(sub){
+    PUSH.sub=sub; pushSendCfg();
+    return api({op:'pushSub',email:S.account.email,sub:sub.toJSON()});
+  }).then(function(r){
+    render();
+    if(!r.trigger){ openSheet('<h3>Son bir adım</h3><div class="small muted" style="margin-bottom:14px">Bu iPhone kaydedildi ama veri köprüsünde zamanlayıcı henüz kurulmamış. Apps Script düzenleyicisinde üstteki listeden <b>bildirimleriKur</b> fonksiyonunu seçip <b>Çalıştır</b>\'a bas ve izin ver. Sonra buradan deneme bildirimi gönderebilirsin.</div><button class="btn" onclick="closeSheet()">Tamam</button>'); return }
+    return api({op:'pushTest',email:S.account.email}).then(function(t){ toast(t.ok?'Telefon bildirimleri açık ✓':'Açıldı ama deneme bildirimi gönderilemedi') });
+  }).catch(function(e){
+    render();
+    if(e&&e.code==='perm') toast('Bildirim izni verilmedi');
+    else if(e&&/Bilinmeyen/.test(e.message)) openSheet('<h3>Veri köprüsünü güncelle</h3><div class="small muted" style="margin-bottom:14px">Telefon bildirimleri için Apps Script\'teki <b>Kod.gs</b>\'nin yeni sürümü gerekiyor. Yeni dosyayı yapıştırıp yeni sürüm olarak dağıt, ardından <b>bildirimleriKur</b>\'u bir kez çalıştır.</div><button class="btn" onclick="closeSheet()">Tamam</button>');
+    else toast('Bildirimler açılamadı: '+(e&&e.message||e));
+  });
+}
+function openPushSheet(){
+  openSheet('<h3>Telefon bildirimleri</h3><div class="small muted" style="margin:-6px 0 14px">Uygulamadaki bildirim kuralları kilit ekranına da gelir: aktivite başlamadan 30 dk önce ve bitip işaretlenmediğinde, hatırlatma saatinde, bekleyen ve son tarihi yaklaşan görevlerde, eksik öğünde ve akşam adım durumunda. Gece 23.00–07.30 arası sessizdir. Veri köprüsü 10 dakikada bir kontrol eder; bildirimler birkaç dakika gecikebilir.</div>'+
+    '<button class="btn" onclick="testPush()">Deneme bildirimi gönder</button><button class="btn danger" onclick="disablePush()">Bu iPhone\'da kapat</button>');
+}
+function testPush(){
+  toast('Gönderiliyor…');
+  api({op:'pushTest',email:S.account.email}).then(function(r){ toast(r.ok?'Gönderildi · birkaç saniye içinde gelir':'Gönderilemedi'+(r.failed&&r.failed[0]?' ('+r.failed[0].split(' ')[0]+')':'')) }).catch(function(e){ toast('Gönderilemedi: '+(e&&e.message||e)) });
+}
+function disablePush(){
+  var sub=PUSH.sub; if(!sub){closeSheet();return}
+  var ep=sub.endpoint;
+  sub.unsubscribe().catch(function(){}).then(function(){ PUSH.sub=null; closeSheet(); render(); toast('Telefon bildirimleri kapatıldı'); return api({op:'pushUnsub',email:S.account.email,endpoint:ep}) }).catch(function(){});
+}
+function openPushHelp(){
+  var h='<h3>Telefon bildirimleri</h3>';
+  if(!isStandalone()) h+='<div class="small muted" style="margin-bottom:14px">iPhone bildirimleri yalnızca ana ekrana eklenmiş uygulamalara izin veriyor. my life\'ı <b>ana ekrandaki ikondan</b> açıp Ayarlar\'a tekrar gel.<br><br>İkondan açtığın hâlde bu yazıyı görüyorsan ikon eski kalmış olabilir: ikonu sil, Safari\'de my life\'ı aç, <b>Paylaş › Ana Ekrana Ekle</b> ile yeniden ekle.</div>';
+  else if(!pushSupported()) h+='<div class="small muted" style="margin-bottom:14px">Bu özellik iOS 16.4 ve sonrasında çalışır. iPhone\'unu güncelledikten sonra tekrar dene. Güncelse ikonu silip Safari\'den <b>Paylaş › Ana Ekrana Ekle</b> ile yeniden eklemek gerekebilir.</div>';
+  else h+='<div class="small muted" style="margin-bottom:14px">Bildirim iznini daha önce reddetmişsin. iPhone\'da <b>Ayarlar › Bildirimler › my life</b> yolundan <b>Bildirimlere İzin Ver</b>\'i aç, sonra buraya dön.</div>';
+  openSheet(h+'<button class="btn" onclick="closeSheet()">Tamam</button>');
 }
 
 function actDurHint(){ var a=timeToMin(val('a_start')), b=timeToMin(val('a_endt')), e=document.getElementById('a_durh'); if(!e) return;
