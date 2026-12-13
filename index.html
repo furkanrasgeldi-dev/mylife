@@ -518,6 +518,7 @@ ol.steps li{margin-bottom:9px}
 .circle.sm{width:40px;height:40px}
 .circle.sm svg{width:18px;height:18px}
 .mcard .ms.prog{color:#4FC3F7}
+.carried{color:#FF9A5C;font-weight:600}
 </style>
 </head>
 <body>
@@ -1163,8 +1164,15 @@ function remsOn(day){
     return String(a.title).localeCompare(String(b.title),'tr');
   });
 }
+function isCarried(x,t){ return !!x.planDay&&x.planDay<t&&(!x.done||x.doneDay===t); }
+function carriedLabel(x){ var t=today(); if(!isCarried(x,t)) return ''; var n=daysBetween(x.planDay,t); return n<=1?'Dünden kaldı':n+' gündür bekliyor'; }
 function plannedOn(day){
-  return S.data.tasks.filter(function(t){return t.planDay===day}).sort(function(a,b){return a.done!==b.done?(a.done?1:-1):(a.createdAt||0)-(b.createdAt||0)});
+  var t=today(), car=function(x){return day===t&&isCarried(x,t)};
+  return S.data.tasks.filter(function(x){return x.planDay===day||car(x)}).sort(function(a,b){
+    if(a.done!==b.done) return a.done?1:-1;
+    var ca=car(a),cb=car(b); if(ca!==cb) return ca?-1:1;
+    if(ca) return a.planDay<b.planDay?-1:1;
+    return (a.createdAt||0)-(b.createdAt||0)});
 }
 function busyMinutes(day){return actsOn(day).reduce(function(s,a){return s+(a.durationMinutes||0)},0)}
 function remRuleText(r){var x=REM_REPEATS.filter(function(z){return z[0]===(r.repeatRule||'none')})[0];return x&&r.repeatRule&&r.repeatRule!=='none'?x[1]:''}
@@ -1209,7 +1217,7 @@ function planReason(title,day,due){
 // Plan, kaydedilirken güncel veriye göre yeniden hesaplanır: Mac'te o arada planlanmış görevlerin üzerine yazılmaz.
 function planCandidatesIn(d,month,replan){
   var t=today();
-  return d.tasks.filter(function(x){return x.month===month&&!x.done&&(replan||!x.planDay||x.planDay<t||(x.dueDay&&x.planDay>x.dueDay))});
+  return d.tasks.filter(function(x){return x.month===month&&!x.done&&(replan||!x.planDay||(x.dueDay&&x.dueDay>=t&&x.planDay>x.dueDay))});
 }
 function planCandidates(month,replan){return planCandidatesIn(S.data,month,replan)}
 function computePlan(d,month,replan){
@@ -1281,7 +1289,7 @@ function remRow(r,day){
 function dayTaskRow(x,day){
   var late=!x.done&&x.dueDay&&x.dueDay<today();
   return '<div class="it task'+(x.done?' done':'')+'"><button class="box'+(x.done?' on':'')+'" onclick="toggleTask(\''+x.id+'\')">'+CHECK+'</button>'+
-    '<div class="grow" onclick="openPlanned(\''+x.id+'\')"><div class="tt">'+esc(x.title)+'</div><div class="small muted" style="margin-top:2px">'+TASK_S+'Aylık görev'+(x.dueDay&&!x.done?' · son '+shortDate(x.dueDay):'')+'</div></div>'+
+    '<div class="grow" onclick="openPlanned(\''+x.id+'\')"><div class="tt">'+esc(x.title)+'</div><div class="small muted" style="margin-top:2px">'+(day===today()&&carriedLabel(x)?'<span class="carried">↪ '+carriedLabel(x)+'</span>':TASK_S+'Aylık görev')+(x.dueDay&&!x.done?' · son '+shortDate(x.dueDay):'')+'</div></div>'+
     (late?'<span class="due late">Gecikti</span>':'')+'</div>';
 }
 var BELL_S='<svg class="mini" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg>';
@@ -2009,7 +2017,7 @@ function notifications(){
     var when=r.minute!=null?(r.minute<=n?'Zamanı geldi ('+hm(r.minute)+')':'Saat '+hm(r.minute)):'Bugün';
     out.push({id:t+'|rem-'+r.id,ic:'🔔',t:r.title,m:when+(r.note?' · '+r.note:''),go:'tasks',seg:'daily',rem:r.id}); });
   var pl=plannedOn(t).filter(function(x){return !x.done});
-  if(pl.length) out.push({id:t+'|planned',ic:'✨',t:'Bugün için planlanan '+pl.length+' görev',m:pl.slice(0,3).map(function(x){return x.title}).join(', ')+(pl.length>3?' ve '+(pl.length-3)+' görev daha':''),go:'tasks',seg:'daily'});
+  if(pl.length) out.push({id:t+'|planned',ic:'✨',t:(function(){var c=pl.filter(function(x){return isCarried(x,t)}).length;return c?'Bugün '+pl.length+' görev seni bekliyor · '+c+' tanesi önceki günlerden':'Bugün için planlanan '+pl.length+' görev'})(),m:pl.slice(0,3).map(function(x){return x.title}).join(', ')+(pl.length>3?' ve '+(pl.length-3)+' görev daha':''),go:'tasks',seg:'daily'});
   d.tasks.forEach(function(x){ if(!x.done&&x.dueDay&&x.dueDay<=addDays(t,1)) out.push({id:t+'|task-'+x.id,ic:x.dueDay<t?'⚠️':'📌',t:x.title,m:x.dueDay<t?'Son tarihi geçti ('+longDate(x.dueDay)+').':x.dueDay===t?'Bugün son gün.':'Yarın son gün.',go:'tasks',seg:'tasks'}) });
   var c=dietCheck(t);
   if(c.state==='none'&&h>=13) out.push({id:t+'|diet-none',ic:'🍽️',t:'Bugün henüz bir şey girmedin',m:'Diyete uymuş sayılman için gün içinde en az 2 öğün girmelisin.',go:'food'});
