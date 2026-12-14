@@ -520,6 +520,18 @@ ol.steps li{margin-bottom:9px}
 .circle.sm svg{width:18px;height:18px}
 .mcard .ms.prog{color:#4FC3F7}
 .carried{color:#FF9A5C;font-weight:600}
+.mgoal .mg3{display:grid;grid-template-columns:1fr 1fr 1fr;margin-bottom:12px}
+.mgoal .mg3 b{display:block;font:650 19px var(--round)}
+.mgoal .mg3 span{font-size:12px;color:var(--muted)}
+.mgoal .mg3 .mid{text-align:center}.mgoal .mg3 .mid b{color:var(--lime);font-size:23px}
+.mgoal .mg3 .r{text-align:right}
+.mgoal .bar{height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.mgoal .bar i{display:block;height:100%;border-radius:99px;background:var(--lime)}
+.mgoal .bar.neg i{background:#FF8A3D}
+.mglist{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.mgi{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.045);font-size:14px}
+.mgi span{color:var(--muted);font-size:13px}.mgi span.ok{color:var(--lime)}.mgi span.no{color:#FF8A3D}
+.mgadd{margin-top:12px;background:none;border:0;color:var(--lime);font:600 14px var(--font,inherit);padding:4px 0}
 </style>
 </head>
 <body>
@@ -626,7 +638,7 @@ var pending=[]; var saving=false; var saveTimer=null;
 function savedEmail(){try{return localStorage.getItem('mylife.email')||''}catch(e){return ''}}
 
 function normalize(d){
-  ['activities','completions','dietDays','weights','foods','calorieGoals','tasks','goals','dismissedMessages','reminders','media','steps'].forEach(function(k){ if(!Array.isArray(d[k])) d[k]=[] });
+  ['activities','completions','dietDays','weights','foods','calorieGoals','tasks','goals','dismissedMessages','reminders','media','steps','weightMonthGoals'].forEach(function(k){ if(!Array.isArray(d[k])) d[k]=[] });
   return d;
 }
 
@@ -1005,11 +1017,12 @@ function detailOf(k){
     // haftalık değişim
     var ref=weightOn(addDays(w.day,-7))||ws[0], ch=w.kg-ref.kg, span=daysBetween(ref.day,w.day);
     h+=hrow({go:g,ic:ch<=0?HI.down:HI.up,tone:ch<0?'good':ch>0?'bad':'',k:'Haftalık değişim',s:span>=7?'Son 7 gün':span>0?'Son '+span+' gün':'Tek ölçüm var',v:signedKg(ch),vs:'kg'});
+    var mgp=monthProgress(monthOf(t));
+    if(mgp){ var mpc=Math.round(mgp.progress*100);
+      h+=hrow({go:g,ic:HI.cal,tone:mpc<0?'bad':'',k:'Bu ay',s:mgp.reached?monthLabel(monthOf(t))+' hedefine ulaştın 🎉':kg(mgp.start)+' → '+kg(mgp.target)+' kg · '+kg(mgp.left)+' kg kaldı',v:'%'+mpc}); }
+    else h+=hrow({go:"openMonthGoal('"+monthOf(t)+"')",ic:HI.cal,k:'Bu ay',s:'Aylık kilo hedefi belirle',v:'+'});
     if(pl&&pl.startKg!==pl.targetKg){
       var total=pl.startKg-pl.targetKg;
-      var ms=weightOn(addDays(monthOf(t)+'-01',-1))||ws.filter(function(x){return x.day>=monthOf(t)+'-01'})[0]||w;
-      var mp=(ms.kg-w.kg)/total;
-      h+=hrow({go:g,ic:HI.cal,k:'Bu ay',s:mp>0?'Bu ay hedefe %'+Math.round(mp*100)+' yaklaştın':mp<0?'Bu ay hedeften uzaklaştın':'Bu ay henüz değişim yok',v:'%'+Math.round(mp*100)});
       var lost=pl.startKg-w.kg;
       h+=hrow({go:g,ic:HI.flag,tone:lost>0?'good':'',k:'Toplam',s:kg(pl.startKg)+' kg ile başladın · %'+pct(lost/total)+' tamam',v:(lost>=0?'−':'+')+kg(Math.abs(lost)),vs:'kg'});
     }
@@ -2206,6 +2219,72 @@ function openPushHelp(){
   openSheet(h+'<button class="btn" onclick="closeSheet()">Tamam</button>');
 }
 
+// ================= 2.4: Aylık kilo hedefleri =================
+function monthEndKey(m){ return m+'-'+pad(daysInMonth(m)) }
+function addMonthsKey(m,n){ var d=dparse(m+'-01'); d=new Date(d.getFullYear(),d.getMonth()+n,1); return dstr(d).slice(0,7) }
+function monthLabel(m){ return MONTHS[+m.slice(5,7)-1] }
+function monthGoal(m){ return (S.data.weightMonthGoals||[]).filter(function(g){return g.month===m})[0]||null }
+// Ayın başlangıç kilosu: önceki ayın son ölçümü (yoksa bu ayın ilk ölçümü); ilerleme = (başlangıç − güncel) / (başlangıç − hedef)
+function monthProgress(m){
+  var g=monthGoal(m); if(!g) return null;
+  var m0=m+'-01', mEnd=monthEndKey(m);
+  var inM=sortedWeights().filter(function(x){return x.day>=m0&&x.day<=mEnd});
+  var st=weightOn(addDays(m0,-1))||inM[0]; if(!st) return null;
+  var cur=inM.length?inM[inM.length-1]:st, target=g.kg, start=st.kg, c=cur.kg;
+  var p=start===target?(c<=target?1:0):(start-c)/(start-target);
+  var down=target<=start;
+  return {month:m,target:target,start:start,current:c,has:inM.length>0,progress:p,total:Math.abs(start-target),
+    left:down?Math.max(0,c-target):Math.max(0,target-c),reached:down?c<=target:c>=target};
+}
+function monthStartWeight(m){ var m0=m+'-01', w=weightOn(addDays(m0,-1))||sortedWeights().filter(function(x){return x.day>=m0})[0]||latestWeight(); return w?w.kg:null }
+function setMonthGoal(m,v){
+  mutate(function(d){
+    d.weightMonthGoals=(d.weightMonthGoals||[]).filter(function(g){return g.month!==m});
+    if(v>0) d.weightMonthGoals.push({month:m,kg:Math.round(v*10)/10});
+    d.weightMonthGoals.sort(function(a,b){return a.month<b.month?-1:1});
+  });
+}
+function monthGoalCard(){
+  var m=monthOf(today()), mp=monthProgress(m), h='<div class="card mgoal">';
+  h+='<div class="row" style="margin-bottom:12px"><div class="grow" style="font:650 17px var(--round)">'+monthLabel(m)+' hedefi</div><button class="pbtn on" onclick="openMonthGoal(\''+m+'\')">'+(mp?'Düzenle':'Belirle')+'</button></div>';
+  if(mp){
+    var pc=Math.round(mp.progress*100), w=Math.min(1,Math.abs(mp.progress))*100;
+    h+='<div class="mg3"><div><b>'+kg(mp.start)+'</b><span>Ay başı</span></div><div class="mid"><b>'+kg(mp.current)+'</b><span>'+(mp.has?'Güncel':'Ölçüm yok')+'</span></div><div class="r"><b>'+kg(mp.target)+'</b><span>'+monthLabel(m)+' sonu</span></div></div>'+
+      '<div class="bar'+(mp.progress<0?' neg':'')+'"><i style="width:'+w+'%"></i></div>'+
+      '<div class="small muted" style="margin-top:9px">'+(mp.reached?'Bu ayın hedefine ulaştın 🎉':(pc<0?'Ay başından bu yana '+kg(mp.current-mp.start)+' kg aldın · '+kg(mp.left)+' kg kaldı':'%'+pc+' · '+kg(mp.total)+' kg\'lık farkın '+kg(mp.left)+' kg\'ı kaldı · '+daysBetween(today(),monthEndKey(m))+' gün'))+'</div>';
+  } else {
+    h+='<div class="small muted">'+monthLabel(m)+' sonunda ulaşmak istediğin kiloyu gir. İlerleme, ayın başlangıç kilosu ile hedef arasındaki farka göre hesaplanır.</div>';
+  }
+  var others=(S.data.weightMonthGoals||[]).filter(function(g){return g.month!==m});
+  var shown=others.filter(function(g){return g.month>m}).slice(0,2).concat(others.filter(function(g){return g.month<m}).slice(-3).reverse());
+  if(shown.length) h+='<div class="mglist">'+shown.map(function(g){
+    var p=g.month<m?monthProgress(g.month):null, res=p&&p.has?'<span class="'+(p.reached?'ok':'no')+'">'+kg(p.current)+' / '+kg(g.kg)+(p.reached?' ✓':'')+'</span>':'<span>hedef '+kg(g.kg)+' kg</span>';
+    return '<div class="mgi" onclick="openMonthGoal(\''+g.month+'\')"><div class="grow">'+monthLabel(g.month)+(g.month.slice(0,4)!==m.slice(0,4)?' '+g.month.slice(0,4):'')+'</div>'+res+'</div>'}).join('')+'</div>';
+  var nx=addMonthsKey(m,1); if(!monthGoal(nx)) h+='<button class="mgadd" onclick="openMonthGoal(\''+nx+'\')">+ '+monthLabel(nx)+' için hedef</button>';
+  return h+'</div>';
+}
+function openMonthGoal(m){
+  S.mgMonth=m;
+  var now=monthOf(today()), ms=[]; for(var i=-2;i<=5;i++) ms.push(addMonthsKey(now,i)); if(ms.indexOf(m)<0) ms.push(m); ms.sort();
+  var g=monthGoal(m), st=monthStartWeight(m);
+  openSheet('<h3>Aylık kilo hedefi</h3><div class="small muted" style="margin:-6px 0 14px">Ay sonunda ulaşmak istediğin kilo</div>'+
+    '<div class="f"><label>Ay</label><div class="chips">'+ms.map(function(x){return '<button type="button" class="'+(x===m?'on':'')+'" onclick="openMonthGoal(\''+x+'\')">'+monthLabel(x)+(x.slice(0,4)!==now.slice(0,4)?' '+x.slice(0,4):'')+'</button>'}).join('')+'</div></div>'+
+    '<div class="f"><label>'+monthLabel(m)+' sonu hedef kilo</label><input id="mgkg" inputmode="decimal" placeholder="'+(st?kg(Math.max(30,st-2)):'örn. 89,4')+'" value="'+(g?kg(g.kg):'')+'" oninput="mgHint()"></div>'+
+    '<div id="mghint" class="small muted" style="margin:-4px 0 14px"></div>'+
+    '<button class="btn" onclick="saveMonthGoal()">Kaydet</button>'+(g?'<button class="btn danger" onclick="setMonthGoal(\''+m+'\',0);closeSheet();toast(\'Hedef silindi\')">Hedefi sil</button>':''));
+  mgHint();
+}
+function mgHint(){
+  var e=document.getElementById('mghint'); if(!e) return;
+  var st=monthStartWeight(S.mgMonth), v=num((document.getElementById('mgkg')||{}).value);
+  e.textContent=st==null?'':(v>20?'Ay başı '+kg(st)+' kg → hedef '+kg(v)+' kg · fark '+kg(Math.abs(st-v))+' kg. İlerleme bu farka göre hesaplanır.':'Bu ayın başlangıç kilosu: '+kg(st)+' kg');
+}
+function saveMonthGoal(){
+  var v=num(document.getElementById('mgkg').value);
+  if(!(v>20&&v<400)){toast('Geçerli bir kilo gir (örn. 89,4)');return}
+  setMonthGoal(S.mgMonth,v); closeSheet(); toast(monthLabel(S.mgMonth)+' hedefi '+kg(v)+' kg');
+}
+
 function actDurHint(){ var a=timeToMin(val('a_start')), b=timeToMin(val('a_endt')), e=document.getElementById('a_durh'); if(!e) return;
   if(a===b){e.textContent='—';return} var m=b>a?b-a:b+1440-a; e.textContent=dur(m)+(b<a?' · ertesi gün':''); }
 function openFunFilter(){
@@ -2466,6 +2545,7 @@ function viewWeight(){
   h+='<div class="hero"><div class="k">Güncel kilo</div><div class="s">'+(w?longDate(w.day):'Henüz ölçüm yok')+'</div><span class="arrow" onclick="openWeight()">'+PLUS+'</span>'+
     '<div class="v">'+(w?kg(w.kg):'—')+'<small>kg</small></div>'+
     (p&&w?'<div class="bar"><i style="width:'+(pct*100)+'%"></i></div><div class="foot">'+kg(p.startKg)+' → '+kg(p.targetKg)+' kg · %'+Math.round(pct*100)+' tamamlandı</div>':'')+'</div>';
+  if(w) h+=monthGoalCard();
   var list=d.weights.slice().sort(function(a,b){return a.day<b.day?-1:1});
   if(p&&w) h+='<div class="grid" style="margin-bottom:12px"><div class="tile stat" style="min-height:120px"><div class="k">Hedefe kalan</div><div class="v" style="margin-top:10px">'+kg(Math.max(0,w.kg-p.targetKg))+'<small>kg</small></div></div><div class="tile stat" style="min-height:120px"><div class="k">Verilen</div><div class="v" style="margin-top:10px">'+kg(Math.max(0,p.startKg-w.kg))+'<small>kg</small></div></div></div>';
   if(list.length>1){
