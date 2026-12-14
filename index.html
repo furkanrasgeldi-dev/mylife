@@ -532,6 +532,7 @@ ol.steps li{margin-bottom:9px}
 .mgi{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.045);font-size:14px}
 .mgi span{color:var(--muted);font-size:13px}.mgi span.ok{color:var(--lime)}.mgi span.no{color:#FF8A3D}
 .mgadd{margin-top:12px;background:none;border:0;color:var(--lime);font:600 14px var(--font,inherit);padding:4px 0}
+.dupcard{margin-top:14px;padding:16px}
 </style>
 </head>
 <body>
@@ -2285,6 +2286,27 @@ function saveMonthGoal(){
   setMonthGoal(S.mgMonth,v); closeSheet(); toast(monthLabel(S.mgMonth)+' hedefi '+kg(v)+' kg');
 }
 
+// ================= 2.5: Aktiviteyi başka güne çoğalt (Mac ile aynı: tek seferlik kopya) =================
+function dupSection(a,day){
+  var next=addDays(day,1);
+  return '<div class="card dupcard"><div style="font:650 15px var(--round);margin-bottom:4px">Başka bir güne çoğalt</div>'+
+    '<div class="small muted" style="margin-bottom:10px">'+esc(a.title)+' · '+minToTime(a.startMinute)+'–'+minToTime((a.startMinute+a.durationMinutes)%1440)+' tek seferlik olarak kopyalanır.</div>'+
+    '<div class="chips" style="margin-bottom:9px"><button type="button" onclick="dupSet(\''+next+'\')">Yarın</button><button type="button" onclick="dupSet(\''+addDays(day,7)+'\')">Haftaya</button></div>'+
+    '<div class="row" style="gap:8px"><div class="f" style="margin:0;flex:1"><input id="dup_day" type="date" value="'+next+'"></div><button class="pbtn on" style="white-space:nowrap" onclick="dupActivity(\''+a.id+'\')">Kopyala</button></div>'+
+    '<div id="dup_msg" class="small" style="margin-top:9px;color:var(--lime)"></div></div>';
+}
+function dupSet(d){ var e=document.getElementById('dup_day'); if(e) e.value=d }
+function dupActivity(id){
+  var a=S.data.activities.filter(function(x){return x.id===id})[0], day=val('dup_day');
+  if(!a||!day){toast('Bir gün seç');return}
+  var c=JSON.parse(JSON.stringify(a));
+  c.id=uuid(); c.day=day; c.repeatRule='none'; delete c.repeatsWeekly; delete c.endDay; c.excludedDays=[];
+  mutate(function(d){ d.activities.push(JSON.parse(JSON.stringify(c))) });
+  haptic();
+  var m=document.getElementById('dup_msg'); if(m) m.textContent='✓ '+longDate(day)+' gününe '+minToTime(a.startMinute)+' olarak eklendi. Başka bir gün seçip tekrar kopyalayabilirsin.';
+  dupSet(addDays(day,1));
+}
+
 function actDurHint(){ var a=timeToMin(val('a_start')), b=timeToMin(val('a_endt')), e=document.getElementById('a_durh'); if(!e) return;
   if(a===b){e.textContent='—';return} var m=b>a?b-a:b+1440-a; e.textContent=dur(m)+(b<a?' · ertesi gün':''); }
 function openFunFilter(){
@@ -2640,6 +2662,7 @@ function openActivity(id,day){
     '<div class="f"><label>Renk</label><div class="colors"><button type="button" class="none'+(FM.color==null?' on':'')+'" onclick="FM.color=null;chip(this)" aria-label="Varsayılan">⊘</button>'+PALETTE.map(function(p,i){return '<button type="button" style="background:'+p+'" class="'+(FM.color===i?'on':'')+'" onclick="FM.color='+i+';chip(this)" aria-label="'+PALETTE_NAMES[i]+'"></button>'}).join('')+'</div></div>'+
     '<div class="f"><label>Not</label><textarea id="a_notes" placeholder="İsteğe bağlı">'+esc(a?a.notes||'':'')+'</textarea></div>'+
     '<button class="btn" onclick="saveActivity()">Kaydet</button>';
+  if(a) h+=dupSection(a,day);
   if(a){
     if(ruleOf(a)!=='none') h+='<button class="btn ghost" onclick="deleteActivity(\'one\')">Sadece bu günü sil</button><button class="btn danger" onclick="deleteActivity(\'all\')">Tüm tekrarları sil</button>';
     else h+='<button class="btn danger" onclick="deleteActivity(\'all\')">Sil</button>';
