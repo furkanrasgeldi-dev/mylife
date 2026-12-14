@@ -634,12 +634,12 @@ function call(fn){
 }
 
 // ================= Durum =================
-var S = {data:null,version:0,account:null,accounts:[],tab:'home',progDay:today(),nutDay:today(),taskMonth:monthOf(today()),taskSeg:'daily',homeCard:0,dailyDay:today(),funKind:'movie',funStatus:'all',funYear:'all',funSort:'ratingHigh',imgApi:null,openGoal:null,lastSync:null};
+var S = {data:null,version:0,account:null,accounts:[],tab:'home',progDay:today(),nutDay:today(),taskMonth:monthOf(today()),taskSeg:'daily',homeCard:0,dailyDay:today(),funKind:'movie',funStatus:'all',funYear:'all',funSort:'custom',imgApi:null,openGoal:null,lastSync:null};
 var pending=[]; var saving=false; var saveTimer=null;
 function savedEmail(){try{return localStorage.getItem('mylife.email')||''}catch(e){return ''}}
 
 function normalize(d){
-  ['activities','completions','dietDays','weights','foods','calorieGoals','tasks','goals','dismissedMessages','reminders','media','steps','weightMonthGoals'].forEach(function(k){ if(!Array.isArray(d[k])) d[k]=[] });
+  ['activities','completions','dietDays','weights','foods','calorieGoals','tasks','goals','dismissedMessages','reminders','media','steps','weightMonthGoals','mediaEvents'].forEach(function(k){ if(!Array.isArray(d[k])) d[k]=[] });
   return d;
 }
 
@@ -1071,9 +1071,12 @@ function detailOf(k){
     var gf="go('fun')", all=d.media||[];
     h+=hsec('Eğlence','Tümü',gf);
     if(!all.length) return h+'<div class="hempty">Film, dizi, oyun ve kitaplarını Eğlence bölümünden ekleyebilirsin.</div>';
-    all.filter(function(m){return m.status==='inProgress'}).slice(0,3).forEach(function(m){
+    var evs=recentMediaEvents(4);
+    if(!evs.length) all.filter(function(m){return m.status==='inProgress'}).slice(0,3).forEach(function(m){
       h+=hrow({go:"S.funKind='"+(m.kind||'movie')+"';go('fun')",ic:HI.play,k:esc(m.title),s:kindName(m.kind||'movie',2)+' · '+(mediaProgressText(m)||statusLabel(m.kind,'inProgress')),v:mediaProgress(m)!=null?'%'+Math.round(mediaProgress(m)*100):null})});
-    var fin=all.filter(function(m){return m.status==='done'&&m.finishedDay}).sort(function(a,b){return a.finishedDay<b.finishedDay?1:-1})[0];
+    evs.forEach(function(e){ var mm=(S.data.media||[]).filter(function(x){return x.id===e.mediaID})[0];
+      h+=hrow({go:"S.funKind='"+(e.kind||'movie')+"';go('fun')",ic:e.type==='done'?HI.film:HI.play,tone:e.type==='done'?'good':'',k:esc(mm?mm.title:e.title),s:relDayText(e.at)+' · '+mediaEventText(e),v:e.type==='percent'?'%'+(e.n||0):(e.type==='episodes'||e.type==='pages')?'+'+(e.n||0):null}) });
+    var fin=evs.length?null:all.filter(function(m){return m.status==='done'&&m.finishedDay}).sort(function(a,b){return a.finishedDay<b.finishedDay?1:-1})[0];
     if(fin) h+=hrow({go:"S.funKind='"+(fin.kind||'movie')+"';go('fun')",ic:HI.film,k:'Son bitirilen',s:esc(fin.title)+' · '+longDate(fin.finishedDay),v:fin.rating!=null?'★ '+rateText(fin.rating):null});
     var st=mediaStats(all);
     if(st.avg!=null) h+=hrow({go:gf,ic:HI.star,k:'Ortalama puan',s:all.filter(function(m){return m.rating!=null}).length+' puanlı kayıt',v:rateText(st.avg),vs:'/10'});
@@ -1491,7 +1494,7 @@ var MEDIA_GENRES={
   book:['Roman','Bilim kurgu','Fantastik','Polisiye','Tarih','Biyografi','Kişisel gelişim','Felsefe','Bilim','Psikoloji','Şiir','Klasik','Çizgi roman','İş & Ekonomi','Deneme','Distopya']};
 MEDIA_GENRES.series=MEDIA_GENRES.movie;
 var MEDIA_CREATOR={movie:'Yönetmen',series:'Yaratıcı / kanal',game:'Geliştirici',book:'Yazar'};
-var MEDIA_SORTS=[['ratingHigh','Yüksek puan'],['ratingLow','Düşük puan'],['recent','Son eklenen'],['finished','Bitirme tarihi'],['title','Ada göre'],['myRanking','Sıralamam']];
+var MEDIA_SORTS=[['custom','Varsayılan'],['ratingHigh','Yüksek puan'],['ratingLow','Düşük puan'],['recent','Son eklenen'],['finished','Bitirme tarihi'],['title','Ada göre'],['myRanking','Sıralamam']];
 function kindName(k,i){var x=MEDIA_KINDS.filter(function(z){return z[0]===k})[0];return x?x[i]:''}
 function kindStatuses(k){return k==='movie'?['planned','done','dropped']:['planned','inProgress','done','dropped']}
 function statusLabel(k,s){
@@ -1566,6 +1569,7 @@ function viewFun(){
 function sortMedia(list,sort,k){
   var l=list.slice();
   switch(sort){
+    case 'custom': return customOrdered(l);
     case 'ratingLow': return l.sort(function(a,b){return (a.rating==null?99:a.rating)-(b.rating==null?99:b.rating)});
     case 'recent': return l.sort(function(a,b){return (b.addedAt||0)-(a.addedAt||0)});
     case 'finished': return l.sort(function(a,b){var A=a.finishedDay||'',B=b.finishedDay||'';return A<B?1:A>B?-1:0});
@@ -1705,8 +1709,10 @@ function saveMedia(){
   var oldImg=m.imageFile||null;
   if(FM.removeImg){ delete m.imageFile; if(oldImg) call('delImg',S.account.email,oldImg).catch(function(){}) }
   var id=m.id, isNew=!FM.src, img=FM.newImg;
+  var evs=deriveMediaEvents(FM.src||null,m,nowRef());
   mutate(function(d){ d.media=d.media||[]; var i=d.media.findIndex(function(x){return x.id===id}); var copy=JSON.parse(JSON.stringify(m));
-    if(i>=0) d.media[i]=copy; else if(isNew) d.media.push(copy) });
+    if(i>=0) d.media[i]=copy; else if(isNew) d.media.push(copy);
+    if(evs.length) addMediaEvents(d,JSON.parse(JSON.stringify(evs))) });
   closeSheet();
   if(img) uploadPoster(id,img,FM.removeImg?null:oldImg);
 }
@@ -2305,6 +2311,68 @@ function dupActivity(id){
   haptic();
   var m=document.getElementById('dup_msg'); if(m) m.textContent='✓ '+longDate(day)+' gününe '+minToTime(a.startMinute)+' olarak eklendi. Başka bir gün seçip tekrar kopyalayabilirsin.';
   dupSet(addDays(day,1));
+}
+
+// ================= 2.6: Eğlence — akıllı son değişiklikler ve varsayılan sıra (Mac ile aynı) =================
+function mediaEventText(e){
+  var n=e.n||0;
+  switch(e.type){
+    case 'episodes': return n+' bölüm izlendi'+(e.s!=null&&e.e!=null?' · '+e.s+'. sezon '+e.e+'. bölüm':(e.e!=null?' · '+e.e+'. bölüm':''));
+    case 'season': var k=Math.max(1,n||1), f=e.s||1; return (k===1?f+'. sezon bitti':f+'.–'+(f+k-1)+'. sezonlar bitti')+(e.e!=null?' · şimdi '+(f+k)+'. sezon '+e.e+'. bölüm':'');
+    case 'percent': return '%'+n+' tamamlandı';
+    case 'pages': return n+' sayfa okundu'+(e.e!=null?' · sayfa '+e.e:'');
+    case 'done': return {movie:'İzlendi',series:'Dizi bitti',game:'Oyun bitti'}[e.kind]||'Kitap bitti';
+    case 'started': return {movie:'Filme başladın',series:'Diziye başladın',game:'Oyuna başladın'}[e.kind]||'Kitaba başladın';
+  }
+  return '';
+}
+function deriveMediaEvents(o,m,at){
+  var ev=function(type,n,s,e){var x={id:uuid(),mediaID:m.id,kind:m.kind||'movie',title:m.title,at:at,type:type}; if(n!=null)x.n=n; if(s!=null)x.s=s; if(e!=null)x.e=e; return x};
+  if(!o){ if(m.status==='done') return [ev('done')]; if(m.status==='inProgress') return [ev('started')]; return [] }
+  if(m.status==='done'&&o.status!=='done') return [ev('done')];
+  if(m.status==='inProgress'&&(o.status==='planned'||!o.status)) return [ev('started')];
+  if(m.status!=='inProgress') return [];
+  var k=m.kind||'movie';
+  if(k==='series'){
+    if(o.season!=null&&m.season!=null&&m.season>o.season) return [ev('season',m.season-o.season,o.season,m.episode)];
+    if((o.season==m.season||o.season==null||m.season==null)&&o.episode!=null&&m.episode!=null&&m.episode>o.episode) return [ev('episodes',m.episode-o.episode,m.season,m.episode)];
+  } else if(k==='game'){
+    if(m.progressPercent!=null&&m.progressPercent>(o.progressPercent||0)) return [ev('percent',m.progressPercent)];
+  } else if(k==='book'){
+    if(o.currentPage!=null&&m.currentPage!=null&&m.currentPage>o.currentPage) return [ev('pages',m.currentPage-o.currentPage,null,m.currentPage)];
+  }
+  return [];
+}
+function refDay(at){ return dstr(new Date((at+REF)*1000)) }
+function addMediaEvents(d,evs){
+  d.mediaEvents=d.mediaEvents||[];
+  evs.forEach(function(e){
+    var i=-1; for(var j=d.mediaEvents.length-1;j>=0;j--) if(d.mediaEvents[j].mediaID===e.mediaID){i=j;break}
+    if(i>=0){ var last=d.mediaEvents[i];
+      if(refDay(last.at)===refDay(e.at)&&last.type===e.type&&(e.type==='episodes'||e.type==='pages'||e.type==='percent')){
+        if(e.type!=='percent') e.n=(last.n||0)+(e.n||0);
+        e.id=last.id; d.mediaEvents.splice(i,1); d.mediaEvents.push(e); return;
+      }
+    }
+    d.mediaEvents.push(e);
+  });
+  if(d.mediaEvents.length>40) d.mediaEvents=d.mediaEvents.slice(-40);
+}
+function recentMediaEvents(n){
+  var ids={}; (S.data.media||[]).forEach(function(m){ids[m.id]=1});
+  return (S.data.mediaEvents||[]).filter(function(e){return ids[e.mediaID]}).slice().sort(function(a,b){return b.at-a.at}).slice(0,n||4);
+}
+function relDayText(at){
+  var k=refDay(at), n=daysBetween(k,today());
+  if(n<=0) return 'Bugün'; if(n===1) return 'Dün'; if(n<7) return n+' gün önce'; return shortDate(k);
+}
+function customOrdered(l){
+  return l.slice().sort(function(a,b){
+    var A=a.order, B=b.order;
+    if(A==null&&B==null) return (b.addedAt||0)-(a.addedAt||0);
+    if(A==null) return -1; if(B==null) return 1;
+    return A!==B?A-B:(b.addedAt||0)-(a.addedAt||0);
+  });
 }
 
 function actDurHint(){ var a=timeToMin(val('a_start')), b=timeToMin(val('a_endt')), e=document.getElementById('a_durh'); if(!e) return;
